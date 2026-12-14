@@ -1,0 +1,118 @@
+.tabs { max-width:100%; flex-wrap:wrap }
+.wealth { --line:#dce6ec; --accent:#146954; overflow-wrap:anywhere }
+.wealth .cards { margin-top:20px }
+.wealth .cards small { margin-top:8px }
+.wealth p,.wealth li { line-height:1.6; color:#475f72 }
+.wealth h2 { margin-bottom:12px }
+.wealth button:disabled { opacity:.55; cursor:default }
+.financeIntro,.reportEntry { display:flex; align-items:center; gap:14px; flex-wrap:wrap; justify-content:space-between }
+.financeIntro h2 { margin:0 }
+.financeIntro button { width:auto; border:1px solid #cddfda }
+.financeIntro button.primary { padding-inline:20px; border:0 }
+.financeIntro+small { margin-top:14px }
+.assetForm { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.wealth .row { padding-block:18px }
+.allocation { display:flex; height:15px; border-radius:8px; background:#ebf0f4; overflow:hidden; margin:24px 0 12px }
+.allocation div,.wealth th b { background:var(--accent) }
+.wealth tr:nth-child(2) th b,.allocation div:nth-child(2) { background:#409ab0 }
+.wealth tr:nth-child(3) th b,.allocation div:nth-child(3) { background:#e8ac50 }
+.wealth tr:nth-child(4) th b,.allocation div:nth-child(4) { background:#7566b0 }
+.scrollTable { overflow-x:auto }
+.wealth table { width:100%; border-collapse:collapse; text-align:right; font-size:14px; font-variant-numeric:tabular-nums }
+.wealth td,.wealth th { padding:14px 9px; white-space:nowrap; border-bottom:1px solid var(--line) }
+.wealth th:first-child { text-align:left; padding-left:0 }
+.wealth thead th { color:#53697b; font-weight:500 }
+.wealth th b { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px }
+.wealth td:last-child { color:var(--accent); font-weight:650 }
+.diagnosis { display:flex; gap:26px; align-items:center; background:#113e3a; color:white }
+.diagnosis div:first-child { text-align:center; min-width:114px; padding:14px; background:#ffffff12; border-radius:14px }
+.diagnosis strong { font-size:34px }
+.diagnosis strong small { display:inline }
+.diagnosis small,.diagnosis p { color:#d6efea }
+.diagnosis p { margin:0; white-space:pre-line }
+.diagnosis h2 { margin:8px 0 }
+.reportEntry { margin-top:12px; width:100%; padding:14px; border:1px solid var(--line) }
+.reportEntry[aria-pressed=true] { background:#ecf8f3; border-color:#9acaba }
+@media(max-width:970px) {
+  .tabs { width:100% }
+  .tabs button { flex:1; padding:10px 4px; font-size:13px; flex-direction:column; gap:6px }
+  .assetForm { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:570px) {
+  .tabs { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)) }
+  .tabs button { grid-column:span 2; font-size:12px }
+  .tabs button:nth-child(n+4) { grid-column:span 3 }
+  .assetForm { grid-template-columns:100% }
+  .diagnosis { flex-direction:column; align-items:flex-start; gap:14px }
+  .financeIntro button { flex:1 1 auto }
+  .wealth .cards article:first-child { grid-column:1/-1 }
+  .wealth .cards article { min-width:0 }
+  .wealth .cards b { font-size:17px }
+}
+.diagnosis b { display:block; margin-top:6px; color:#cbf7e6 }
+.wealth details { margin-top:16px; color:#435a70; line-height:1.6 }
+.wealth summary { cursor:pointer; font-weight:600; color:#146954 }
+@media(max-width:570px) {
+  .wealth .cards article:first-child b { font-size:26px }
+  .diagnosis div:first-child { display:flex; align-items:center; gap:15px }
+  .diagnosis b { margin:0 }
+}
+.ideas > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:16px; margin:20px 0 }
+.ideas article { padding:20px; background:#f5faf8; border-color:#d2e6dc; box-shadow:none }
+.ideas h3 { margin:0; color:#115548 }
+.ideas article strong { display:block; color:#243c4d }
+.ideas article p:last-child { margin-bottom:0 }
+
+
+.heading {flex-wrap:wrap}
+.periodModes {display:flex;align-items:center;gap:4px;background:#e6edf2;padding:4px;border-radius:12px;margin-left:auto}
+.periodModes button {font-size:14px;line-height:20px;padding:9px 14px;white-space:nowrap}
+.periodModes button[aria-pressed=true] {background:#105946;color:white}
+.wealth .diagnosis[data-level="Crítico"] {background:#8e2031;border-color:#80192a}
+.wealth .diagnosis[data-level="Atenção"] {background:#a44309;border-color:#933909}
+.wealth .diagnosis[data-level="Alerta"] {background:#a44309;border-color:#933909}
+.wealth .diagnosis[data-level="Crítico"] :is(p,small,b),
+.wealth .diagnosis[data-level="Atenção"] :is(p,small,b),
+.wealth .diagnosis[data-level="Alerta"] :is(p,small,b) {color:#fff}
+.planning .planBars.yearBars {grid-template-columns:repeat(12,minmax(0,1fr))}
+.planning .planBars.yearBars button {font-size:11px}
+@media(max-width:1150px){
+  .planning .planBars.yearBars {grid-template-columns:repeat(6,minmax(0,1fr))}
+  .yearBars span {height:88px}
+}
+@media(max-width:760px){
+  .periodModes {margin:0;width:100%}
+  .periodModes button {flex:1}
+  .heading nav span {min-width:0}
+}
+
+/* Os blocos respondem à largura do painel, inclusive com o menu expandido. */
+.wealth .reviewGrid {align-items:start;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.wealth .spendingReview {container-type:inline-size}
+.reviewItem {border-top:1px solid #dce6ec;padding:18px 0}
+.reviewItem:last-child {padding-bottom:0}
+.reviewTitle {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.wealth .reviewTitle h3 {font-size:16px;line-height:1.4;margin:0;overflow-wrap:normal;word-break:normal}
+.reviewTitle strong {padding:5px 10px;border-radius:8px;color:#924106;background:#fff0db;font-size:14px;font-variant-numeric:tabular-nums}
+.reviewItem dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr));gap:12px;margin:14px 0}
+.reviewItem dt {font-size:13px;color:#52647b}
+.reviewItem dd {margin:4px 0 0;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.wealth .reviewItem p {margin:10px 0 0;font-size:14px}
+@container (max-width:360px) {
+  .reviewTitle {flex-direction:column;align-items:start}
+  .reviewItem dl {display:flex;flex-direction:column;gap:6px}
+  .reviewItem dl>div {display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .reviewItem dd {margin:0}
+}
+.wealth .guideFocus {padding:16px 18px;margin:16px 0;background:#f1f7fa;border-left:4px solid #317487;border-radius:10px}
+.wealth .guideFocus h3 {color:#174a60;font-size:17px}
+.wealth .guideFocus p {margin:6px 0 10px}
+.wealth .guide article {display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.wealth .guide article p {margin:12px 0}
+.wealth .guide .ideaRisk {margin-top:auto;padding:12px 0;border-top:1px solid #d2e6dc}
+.wealth .guide .ideaRisk strong {color:#91470c}
+.wealth .guide .ideaStep {margin:0;padding:12px;border-radius:10px;background:#e3f3eb}
+.wealth .guide .ideaStep strong {color:#0f5745}
+.wealth .guide details {margin-bottom:16px}
+@media(max-width:980px){.wealth .reviewGrid {grid-template-columns:minmax(0,1fr)}}
+

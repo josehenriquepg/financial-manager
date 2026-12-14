@@ -1,0 +1,19 @@
+.ops { min-width:0; overflow-wrap:anywhere }
+.ops p { color:#50637b; line-height:1.55; font-size:14px; margin:14px 0 }
+.ops p:empty { display:none }
+.ops article>div,.opsFields,.opsRows>div,.opsRows label { display:flex; gap:14px; align-items:center; justify-content:space-between; flex-wrap:wrap }
+.ops article { padding:16px 0 }
+.ops article p { margin:6px 0 }
+.ops input[type=file] { height:auto; padding:9px; min-height:44px; background:white }
+.ops button:disabled { opacity:.55; cursor:default }
+.opsFields { align-items:end }
+.opsFields>* { flex:1 1 200px; min-width:0 }
+.ops .opsFields button.primary { width:auto }
+.opsRows { max-height:52vh; overflow:auto; margin:14px 0 }
+.opsRows>div { border-top:1px solid #dfe7eb; padding:12px 5px }
+.opsRows label { flex:1 1 190px; flex-direction:row; justify-content:start; flex-wrap:nowrap }
+.opsRows label span { display:grid; gap:4px }
+.opsRows select { flex:0 1 220px }
+.opsRows input[type=checkbox] { width:18px; height:18px; flex:none; accent-color:#11644f }
+.ops [role=alert] { padding:16px; background:#fff1e7; border-radius:12px; color:#862e18 }
+.ops [role=status] { color:#183f58; font-weight:600 }

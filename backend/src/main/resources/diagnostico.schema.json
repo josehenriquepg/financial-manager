@@ -1,0 +1,51 @@
+{
+  "type": "object",
+  "properties": {
+    "diagnosticoGeral": {
+      "type": "string"
+    },
+    "metasProximoMes": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "string"
+      }
+    },
+    "ideiasInvestimento": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "properties": {
+          "alternativa": {
+            "type": "string"
+          },
+          "justificativa": {
+            "type": "string"
+          },
+          "risco": {
+            "type": "string"
+          },
+          "proximoPasso": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "alternativa",
+          "justificativa",
+          "risco",
+          "proximoPasso"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "diagnosticoGeral",
+    "metasProximoMes",
+    "ideiasInvestimento"
+  ],
+  "additionalProperties": false
+}

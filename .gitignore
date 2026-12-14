@@ -21,3 +21,19 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+/.local/
+
+# Credenciais, bancos locais e cópias de segurança
+.local/
+.secrets/
+.env
+.env.*
+!.env.example
+*.mfb
+*.key
+*.p12
+*.pfx
+*.dump
+*.pgpass
+pgpass.conf
