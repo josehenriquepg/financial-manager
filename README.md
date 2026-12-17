@@ -6,6 +6,10 @@ Gerenciador de finanças pessoais para uso local. Reúna contas, cartões e inve
 
 [Início rápido](#início-rápido) · [Funcionalidades](#funcionalidades) · [Configuração](#configuração) · [Importação](#importação-de-extratos) · [Backup](#backup-e-restauração) · [Desenvolvimento](#desenvolvimento)
 
+![Visão geral do Meu Financeiro com fluxo de caixa, taxa de poupança e despesas por categoria](docs/financial-manager.png)
+
+*Demonstração com dados fictícios.*
+
 ## Início rápido
 
 O inicializador [dev.cjs](dev.cjs) foi preparado para **Windows e PowerShell**. Instale Node.js 20 ou superior com npm, JDK 21, Maven e os binários do PostgreSQL 16. A chave do Gemini é opcional.
@@ -20,24 +24,27 @@ Na primeira execução, o inicializador instala as dependências do frontend, co
 
 1. Abra [http://127.0.0.1:3000](http://127.0.0.1:3000) após a compilação.
 2. Em uma instalação nova, cadastre o titular com nome, e-mail e senha de 10 a 128 caracteres. Se já existe um titular, entre com suas credenciais.
-3. Em **Contas bancárias**, edite a conta principal. Se for importar um extrato, informe o saldo anterior ao primeiro lançamento para evitar duplicidade.
+3. Em **Contas e Cartões → Contas bancárias**, edite a conta principal. Se for importar um extrato, informe o saldo anterior ao primeiro lançamento para evitar duplicidade.
 4. Use **Ctrl + C** no terminal para encerrar os serviços iniciados pelo projeto.
 
 > **Já usava o projeto?** O usuário 1 mantém o histórico existente no PostgreSQL. Se esse cadastro ainda estiver pendente, a primeira pessoa a concluí-lo terá acesso aos dados. Registros da versão antiga em `localStorage` não são migrados automaticamente.
 
 ## Funcionalidades
 
-| Área | O que você pode fazer |
+O menu lateral pode ser recolhido no computador. No celular, use o botão de menu no topo. A engrenagem ao lado do nome abre **Minha conta**.
+
+| Onde acessar | O que você pode fazer |
 | --- | --- |
-| Visão geral | Acompanhar saldo inicial e final, receitas, despesas, taxa de poupança e evolução por categoria. |
-| Lançamentos e contas | Registrar movimentações, transferir entre contas e conciliar o saldo informado com o calculado. |
-| Cartões de crédito | Controlar limites, compras parceladas, faturas, antecipações, pagamentos parciais e estornos. |
-| Cofrinho | Separar aportes por lote, acompanhar o CDI diário e simular ou resgatar valores líquidos. |
-| Investimentos | Consolidar posições, definir metas por classe e estimar a cobertura da reserva de emergência. |
-| Orçamentos e metas | Definir limites mensais por categoria e calcular quanto guardar por mês até o prazo de cada meta. |
-| Agendamentos | Programar lançamentos únicos, semanais, mensais ou anuais. |
-| Análise financeira | Gerar diagnósticos locais ou com Gemini, revisar aumentos de gastos e consultar o histórico. |
-| Importação e backup | Revisar extratos antes de importar e gerar uma cópia criptografada de cada carteira. |
+| **Visão geral** | Alternar entre o mês e os últimos 12 meses, comparar receitas e despesas e acompanhar a taxa de poupança e os gastos por categoria. |
+| **Lançamentos** | Consultar saldo final, receitas e despesas acima do formulário. Registrar, pesquisar e editar movimentações ou abrir **Importar extrato** sem sair da tela. |
+| **Investimentos → Carteira** | Consolidar posições, definir metas de alocação e estimar a cobertura da reserva de emergência. |
+| **Investimentos → Cofrinho** | Acompanhar aportes por lote e o CDI diário. O simulador e o extrato do mês aparecem expandidos e podem ser recolhidos. |
+| **Investimentos → Orçamentos e metas** | Definir limites por categoria e acompanhar metas financeiras na mesma tela, com formulários independentes. |
+| **Análise financeira** | Gerar diagnósticos mensais ou anuais, revisar aumentos de gastos e consultar o plano de aportes e as metas do próximo mês. O histórico alinha período, origem, pontuação e sobra. |
+| **Contas e Cartões** | Cadastrar contas, transferir valores e conciliar saldos. A seção de cartões fica logo abaixo, com limites, parcelas, faturas e estornos. |
+| **Contas e Cartões → Cartões de crédito → Agendamentos** | Abrir a agenda para programar receitas e despesas únicas, semanais, mensais ou anuais. |
+| **Usuários** | Cadastrar e consultar acessos. Disponível apenas para o titular. |
+| **Minha conta** | Editar o nome de exibição, configurar a chave individual do Gemini e acessar **Backup e segurança**. |
 
 ### Como interpretar os números
 
@@ -55,7 +62,7 @@ Cada depósito tem data, principal e percentual do CDI próprios. O backend cons
 
 O cálculo capitaliza em dias úteis e usa dias corridos para IOF e IR. No resgate, os lotes mais antigos saem primeiro. O principal retorna à conta e somente os juros líquidos entram como receita. A simulação usa uma taxa anual constante e não altera o saldo.
 
-Em **Investimentos**, informe quantidade, preço médio unitário e valor atual total. As cotações são manuais. O cofrinho já entra no patrimônio consolidado. O rebalanceamento estima aportes por classe sem exigir a venda de ativos.
+Em **Investimentos → Carteira**, informe quantidade, preço médio unitário e valor atual total. As cotações são manuais. O cofrinho já entra no patrimônio consolidado. O rebalanceamento estima aportes por classe sem exigir a venda de ativos.
 
 ## Configuração
 
@@ -108,7 +115,7 @@ O histórico separa usuários, períodos, modos mensal e anual e origens local e
 
 ## Importação de extratos
 
-Em **Importar extrato**, selecione a conta, escolha o arquivo e clique em **Revisar extrato**. Confira categorias, duplicatas e transferências entre contas próprias antes de confirmar. A prévia não altera o saldo.
+Em **Lançamentos**, clique em **Importar extrato**, selecione a conta, escolha o arquivo e clique em **Revisar extrato**. Confira categorias, duplicatas e transferências entre contas próprias antes de confirmar. A prévia não altera o saldo.
 
 | Formato | Requisitos |
 | --- | --- |
@@ -128,7 +135,7 @@ Sem identificador bancário, transações idênticas na mesma conta e data podem
 
 ## Backup e restauração
 
-Em **Backup e segurança**, confirme a senha de acesso e escolha uma frase de 12 a 128 caracteres. O arquivo `.mfb` protege a carteira com AES-256-GCM e PBKDF2-HMAC-SHA256. O limite é de 24 MiB antes da criptografia. Cadastros de usuários, credenciais e chaves de API ficam de fora.
+Abra a engrenagem ao lado do seu nome. Em **Minha conta → Backup e segurança**, confirme a senha de acesso e escolha uma frase de 12 a 128 caracteres. O arquivo `.mfb` protege a carteira com AES-256-GCM e PBKDF2-HMAC-SHA256. O limite é de 24 MiB antes da criptografia. Cadastros de usuários, credenciais e chaves de API ficam de fora.
 
 **A restauração substitui a carteira inteira do usuário conectado.** Faça um backup do estado atual antes de continuar.
 

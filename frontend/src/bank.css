@@ -17,8 +17,8 @@
 .profile span { display:block; overflow-wrap:anywhere; font-weight:600 }
 .profile small { color:#a4c8c0; font-weight:400; margin-top:4px }
 .mobileBrand,.curtain { display:none }
-.authPage { display:grid; place-items:center; min-height:100vh; padding:24px 0; background:radial-gradient(ellipse at 10% 0,#d3f2e4,transparent 56%),#edf2f6 }
-.authBox { width:min(92vw,440px); padding:36px; border-radius:22px; background:white; box-shadow:0 20px 70px #12332b12 }
+.authPage { display:grid; place-items:center; min-height:100vh; padding:24px 0; background:#edf2f6 }
+.authBox { width:min(92vw,440px); padding:36px; border-radius:4px; background:white; box-shadow:none }
 .authBox .logo { color:#11594c; margin-bottom:28px }
 .authBox p,.bankArea p,.adjustment { line-height:1.5; color:#52647b }
 .authBox p[role=alert] { color:#ac2e47 }

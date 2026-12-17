@@ -5,14 +5,14 @@
 .wealth p,.wealth li { line-height:1.6; color:#475f72 }
 .wealth h2 { margin-bottom:12px }
 .wealth button:disabled { opacity:.55; cursor:default }
-.financeIntro,.reportEntry { display:flex; align-items:center; gap:14px; flex-wrap:wrap; justify-content:space-between }
+.financeIntro { display:flex; align-items:center; gap:14px; flex-wrap:wrap; justify-content:space-between }
 .financeIntro h2 { margin:0 }
 .financeIntro button { width:auto; border:1px solid #cddfda }
 .financeIntro button.primary { padding-inline:20px; border:0 }
 .financeIntro+small { margin-top:14px }
 .assetForm { grid-template-columns:repeat(4,minmax(0,1fr)) }
 .wealth .row { padding-block:18px }
-.allocation { display:flex; height:15px; border-radius:8px; background:#ebf0f4; overflow:hidden; margin:24px 0 12px }
+.allocation { display:flex; height:15px; border-radius:4px; background:#ebf0f4; overflow:hidden; margin:24px 0 12px }
 .allocation div,.wealth th b { background:var(--accent) }
 .wealth tr:nth-child(2) th b,.allocation div:nth-child(2) { background:#409ab0 }
 .wealth tr:nth-child(3) th b,.allocation div:nth-child(3) { background:#e8ac50 }
@@ -25,13 +25,37 @@
 .wealth th b { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px }
 .wealth td:last-child { color:var(--accent); font-weight:650 }
 .diagnosis { display:flex; gap:26px; align-items:center; background:#113e3a; color:white }
-.diagnosis div:first-child { text-align:center; min-width:114px; padding:14px; background:#ffffff12; border-radius:14px }
+.diagnosis div:first-child { text-align:center; min-width:114px; padding:14px; background:#ffffff12; border-radius:4px }
 .diagnosis strong { font-size:34px }
 .diagnosis strong small { display:inline }
 .diagnosis small,.diagnosis p { color:#d6efea }
 .diagnosis p { margin:0; white-space:pre-line }
 .diagnosis h2 { margin:8px 0 }
-.reportEntry { margin-top:12px; width:100%; padding:14px; border:1px solid var(--line) }
+.reportEntry {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:center;
+  gap:8px 16px;
+  width:100%;
+  padding:14px 16px;
+  border:1px solid var(--line);
+  text-align:left;
+  font-variant-numeric:tabular-nums
+}
+.reportEntry:first-of-type {margin-top:16px}
+.reportEntry+.reportEntry {margin-top:7px}
+.reportEntry>* {display:block;min-width:0;overflow-wrap:anywhere}
+.reportEntry span:first-of-type {justify-self:center;width:min(100%,180px);text-align:left}
+.reportEntry span:last-child {text-align:right}
+@media(max-width:980px){
+  .reportEntry {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .reportEntry span:first-of-type {justify-self:start;width:100%;grid-row:2}
+  .reportEntry span:last-child {grid-column:2;grid-row:1/3}
+}
+@media(max-width:520px){
+  .reportEntry {grid-template-columns:minmax(0,1fr);padding:14px;gap:6px}
+  .reportEntry span:last-child {grid-area:auto;text-align:left}
+}
 .reportEntry[aria-pressed=true] { background:#ecf8f3; border-color:#9acaba }
 @media(max-width:970px) {
   .tabs { width:100% }
@@ -65,7 +89,7 @@
 
 
 .heading {flex-wrap:wrap}
-.periodModes {display:flex;align-items:center;gap:4px;background:#e6edf2;padding:4px;border-radius:12px;margin-left:auto}
+.periodModes {display:flex;align-items:center;gap:4px;background:#e6edf2;padding:4px;border-radius:4px;margin-left:auto}
 .periodModes button {font-size:14px;line-height:20px;padding:9px 14px;white-space:nowrap}
 .periodModes button[aria-pressed=true] {background:#105946;color:white}
 .wealth .diagnosis[data-level="Crítico"] {background:#8e2031;border-color:#80192a}
@@ -87,13 +111,12 @@
 }
 
 /* Os blocos respondem à largura do painel, inclusive com o menu expandido. */
-.wealth .reviewGrid {align-items:start;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
 .wealth .spendingReview {container-type:inline-size}
 .reviewItem {border-top:1px solid #dce6ec;padding:18px 0}
 .reviewItem:last-child {padding-bottom:0}
 .reviewTitle {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .wealth .reviewTitle h3 {font-size:16px;line-height:1.4;margin:0;overflow-wrap:normal;word-break:normal}
-.reviewTitle strong {padding:5px 10px;border-radius:8px;color:#924106;background:#fff0db;font-size:14px;font-variant-numeric:tabular-nums}
+.reviewTitle strong {padding:5px 10px;border-radius:4px;color:#924106;background:#fff0db;font-size:14px;font-variant-numeric:tabular-nums}
 .reviewItem dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr));gap:12px;margin:14px 0}
 .reviewItem dt {font-size:13px;color:#52647b}
 .reviewItem dd {margin:4px 0 0;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
@@ -104,15 +127,14 @@
   .reviewItem dl>div {display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
   .reviewItem dd {margin:0}
 }
-.wealth .guideFocus {padding:16px 18px;margin:16px 0;background:#f1f7fa;border-left:4px solid #317487;border-radius:10px}
+.wealth .guideFocus {padding:16px 18px;margin:16px 0;background:#f1f7fa;border-left:4px solid #317487;border-radius:4px}
 .wealth .guideFocus h3 {color:#174a60;font-size:17px}
 .wealth .guideFocus p {margin:6px 0 10px}
 .wealth .guide article {display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
 .wealth .guide article p {margin:12px 0}
 .wealth .guide .ideaRisk {margin-top:auto;padding:12px 0;border-top:1px solid #d2e6dc}
 .wealth .guide .ideaRisk strong {color:#91470c}
-.wealth .guide .ideaStep {margin:0;padding:12px;border-radius:10px;background:#e3f3eb}
+.wealth .guide .ideaStep {margin:0;padding:12px;border-radius:4px;background:#e3f3eb}
 .wealth .guide .ideaStep strong {color:#0f5745}
 .wealth .guide details {margin-bottom:16px}
-@media(max-width:980px){.wealth .reviewGrid {grid-template-columns:minmax(0,1fr)}}
 

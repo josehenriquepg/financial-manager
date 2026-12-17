@@ -70,9 +70,6 @@ export default function Planning({annual=false,month,categories,busy,setBusy,ope
   const [data,setData]=useState<Data>();
   const [revision,reload]=useState(0);
   const [error,fail]=useState('');
-  const [editing,edit]=useState<Plan>();
-  const [kind,choose]=useState<Kind>('budget');
-  const goal=kind==='goal';
   useEffect(()=>{
     const controller=new AbortController();
     api<Data>('/planning?month='+month+(annual?'&annual=true':''),{signal:controller.signal}).then(d=>{
@@ -81,15 +78,30 @@ export default function Planning({annual=false,month,categories,busy,setBusy,ope
     return ()=>controller.abort();
   },[month,revision,annual]);
 
-  function start(k:Kind,p?:Plan){
-    choose(k);edit(p);fail('');
-    document.getElementById('planningForm')?.scrollIntoView?.({block:'nearest'});
+  if(!data||error)return <p role="status">{error||'Carregando planejamento…'} {error&&<button onClick={()=>{fail('');reload(n=>n+1);}}>Tentar novamente</button>}</p>;
+  if(open)return <Trends data={data} open={open}/>;
+  return <div className="planning planningSections">
+    {(['budget','goal'] as const).map(kind=><PlanSection key={kind} kind={kind} data={data}
+      month={month} categories={categories} busy={busy} setBusy={setBusy} refresh={()=>reload(n=>n+1)}/>)}
+  </div>;
+}
+
+function PlanSection({kind,data,month,categories,busy,setBusy,refresh}:Props & {
+  kind:Kind;data:Data;refresh:()=>void;
+}){
+  const goal=kind==='goal';
+  const [editing,edit]=useState<Plan>();
+  const [error,fail]=useState('');
+  const [formVersion,reset]=useState(0);
+  function start(p?:Plan){
+    edit(p);fail('');
+    document.getElementById('planningForm-'+kind)?.scrollIntoView?.({block:'nearest'});
   }
   async function save(request:RequestInit,id=''){
     setBusy(true);fail('');
     try{
       await api('/planning'+id,request);
-      edit(undefined);setData(undefined);reload(n=>n+1);
+      edit(undefined);reset(n=>n+1);refresh();
     }catch(e){fail((e as Error).message);}
     finally{setBusy(false);}
   }
@@ -99,19 +111,14 @@ export default function Planning({annual=false,month,categories,busy,setBusy,ope
     void save(jsonRequest(editing?'PUT':'POST',{period:month,...fields,kind,version:editing?.version}),
       editing?'/'+editing.id:'');
   }
-  if(!data)return <p role="status">{error||'Carregando planejamento…'} {error&&<button onClick={()=>{fail('');reload(n=>n+1);}}>Tentar novamente</button>}</p>;
-  if(open)return <Trends data={data} open={open}/>;
   const items=data.plans.filter(p=>p.kind===kind).sort((a,b)=>goal?0:b.percent-a.percent);
-  return <div className="planning">
-    <div className="planSwitch">
-      <button disabled={busy} aria-pressed={!goal} onClick={()=>start('budget')}>Orçamentos</button>
-      <button disabled={busy} aria-pressed={goal} onClick={()=>start('goal')}>Metas financeiras</button>
-    </div>
+  return <section aria-labelledby={'section-'+kind}>
+    <h2 id={'section-'+kind}>{goal?'Metas financeiras' :'Orçamentos'}</h2>
     <div className="planGrid">
-      <section className="panel" id="planningForm">
-        <h2>{editing?'Editar':goal?'Nova':'Novo'} {goal?'meta':'orçamento'}</h2>
+      <section className="panel" id={'planningForm-'+kind}>
+        <h3>{editing?'Editar':goal?'Nova':'Novo'} {goal?'meta':'orçamento'}</h3>
         <p>{goal?'Atualize o valor guardado manualmente. As metas são atuais e não alteram o saldo das contas.':'Defina um limite por categoria para '+period(month)+'. Os gastos vêm dos lançamentos do mês.'}</p>
-        <form className="authForm" key={editing?.id||kind} onSubmit={submit}>
+        <form className="authForm" key={editing?.id||formVersion} onSubmit={submit}>
           {goal?<label>Nome da meta<input name="label" required maxLength={80} defaultValue={editing?.label} placeholder="Ex. Viagem"/></label>:
           <label>Categoria de despesa<select name="label" required defaultValue={editing?.label||''}>
             <option value="">Selecione</option>
@@ -124,20 +131,20 @@ export default function Planning({annual=false,month,categories,busy,setBusy,ope
           </>}
           {error&&<p role="alert">{error}</p>}
           <button className="primary" disabled={busy}>{editing?'Salvar alterações':goal?'Criar meta':'Salvar orçamento'}</button>
-          {editing&&<button type="button" disabled={busy} onClick={()=>start(kind)}>Cancelar</button>}
+          {editing&&<button type="button" disabled={busy} onClick={()=>start()}>Cancelar</button>}
         </form>
       </section>
-      <section className="panel"><h2>{goal?'Minhas metas':'Limites de '+period(month)}</h2>
+      <section className="panel"><h3>{goal?'Minhas metas':'Limites de '+period(month)}</h3>
         <p>{goal?'A parcela sugerida inclui o mês atual e o mês do prazo.':'O indicador muda de cor a partir de 80% do limite.'}</p>
         {!items.length&&<p>{goal?'Nenhuma meta cadastrada.':'Nenhum limite definido neste mês.'}</p>}
         {items.map(p=><article key={p.id}>
           <Progress item={p}/>
           <div className="planActions">
-            <button disabled={busy} onClick={()=>start(kind,p)}><FiEdit2/> {goal?'Atualizar meta':'Editar'}</button>
+            <button disabled={busy} onClick={()=>start(p)}><FiEdit2/> {goal?'Atualizar meta':'Editar'}</button>
             <button disabled={busy} onClick={()=>{if(window.confirm('Excluir '+p.label+' do planejamento?'))void save({method:'DELETE'},'/'+p.id+'?version='+p.version);}}><FiTrash2/> Excluir</button>
           </div>
         </article>)}
       </section>
     </div>
-  </div>;
+  </section>;
 }

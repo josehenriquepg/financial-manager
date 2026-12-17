@@ -1,6 +1,6 @@
-import { FormEvent, useState, useEffect } from 'react';
-import { FiArrowDownLeft, FiArrowUpRight, FiCalendar, FiCheck, FiChevronLeft, FiChevronRight, FiMenu, FiRepeat, FiUpload, FiShield, FiTarget, FiLogOut, FiSettings, FiUsers, FiCreditCard, FiBriefcase, FiGrid, FiTrendingUp, FiBarChart2, FiList, FiEdit2, FiInbox, FiPlus, FiSearch, FiTrash2 } from 'react-icons/fi';
-import { BsWallet2, BsPiggyBank } from 'react-icons/bs';
+import { useRef, FormEvent, useState, useEffect } from 'react';
+import { FiArrowDownLeft, FiArrowUpRight, FiCalendar, FiCheck, FiChevronLeft, FiChevronRight, FiMenu, FiRepeat, FiUpload, FiX, FiLogOut, FiSettings, FiUsers, FiCreditCard, FiGrid, FiTrendingUp, FiBarChart2, FiList, FiEdit2, FiInbox, FiPlus, FiSearch, FiTrash2 } from 'react-icons/fi';
+import { BsWallet2 } from 'react-icons/bs';
 import { api, Entry, Summary, money } from './ledger';
 
 import SavingsPanel from './SavingsPanel';
@@ -18,20 +18,20 @@ import Planning from './Planning';
 import Dashboard from './Dashboard';
 
 const sections = [
-  { name: 'Visão geral', icon: FiGrid },
-  { name: 'Lançamentos', icon: FiList },
-  { name: 'Cofrinho', icon: BsPiggyBank },
-  { name: 'Investimentos', icon: FiTrendingUp },
-  { name: 'Análise financeira', icon: FiBarChart2 },
-  { name: 'Contas bancárias', icon: FiBriefcase },
-  { name: 'Cartões de crédito', icon: FiCreditCard },
-  { name: 'Orçamentos e metas', icon: FiTarget },
-  { name: 'Agendamentos', icon: FiRepeat },
-  { name: 'Importar extrato', icon: FiUpload },
-  { name: 'Backup e segurança', icon: FiShield },
-  { name: 'Minha conta', icon: FiSettings },
-  { name: 'Usuários', icon: FiUsers }
+  { id:0, name:'Visão geral', icon:FiGrid },
+  { id:1, name:'Lançamentos', icon:FiList },
+  { id:3, name:'Investimentos', icon:FiTrendingUp, pages:[
+    {id:3,name:'Carteira'}, {id:2,name:'Cofrinho'}, {id:7,name:'Orçamentos e metas'}
+  ] },
+  { id:4, name:'Análise financeira', icon:FiBarChart2 },
+  { id:5, name:'Contas e Cartões', icon:FiCreditCard },
+  { id:11, name:'Usuários', icon:FiUsers }
 ];
+
+function nextTab(key:string,index:number,count:number){
+  return {ArrowDown:(index+1)%count,ArrowUp:(index+count-1)%count,
+    ArrowLeft:(index+count-1)%count,ArrowRight:(index+1)%count,Home:0,End:count-1}[key];
+}
 
 const otherLabels: Record<string,string> = {
   'Outras receitas': 'Outras Receitas',
@@ -68,6 +68,16 @@ function CategoryAndDate({ categories, initialDate, initialCategory }: {
   </>;
 }
 
+function MovementSummary({data}:{data:Summary}) {
+  const {income,expense,balance,opening}=data;
+  return <section className="cards">
+        <article className="balance"><span><i><BsWallet2 /></i>Saldo final em conta</span><b>{money(balance)}</b>
+          <small>Saldo inicial {money(opening ?? 0)}</small></article>
+        <article><span><i className="in"><FiArrowDownLeft /></i>Receitas</span><b>{money(income)}</b></article>
+        <article><span><i className="out"><FiArrowUpRight /></i>Despesas</span><b>{money(expense)}</b></article>
+      </section>;
+}
+
 export default function App({user,logout,onUser}:{user?:User;onUser?:(u:User)=>void;logout?:()=>void}) {
   const tabs = user?.id===1 ? sections : sections.slice(0,-1);
   const [compact,collapse]=useState(false);
@@ -75,10 +85,16 @@ export default function App({user,logout,onUser}:{user?:User;onUser?:(u:User)=>v
   const [banks,setBanks]=useState<Banks>({accounts:[],total:0,changes:[]});
   const [tab, setTab] = useState(0);
 
-  function switchTab(index: number) {
-    setTab(index);
+  const active=tabs.find(t=>t.id===tab||t.pages?.some(p=>p.id===tab));
+  const scheduleDialog=useRef<HTMLDialogElement>(null);
+  const [scheduling,setScheduling]=useState(false);
+
+  function switchTab(id:number){
+    setTab(id);
     drawer(false);
-    document.getElementById('tab-' + index)?.focus();
+    if(id===10||tabs.some(t=>t.pages?.some(p=>p.id===id))){
+      requestAnimationFrame(()=>document.getElementById(id===10?'profileTitle':'page-'+id)?.focus());
+    }
   }
   const today = new Date().toLocaleDateString('sv-SE');
   const [month, setMonth] = useState(today.slice(0, 7));
@@ -95,7 +111,8 @@ export default function App({user,logout,onUser}:{user?:User;onUser?:(u:User)=>v
   const [summary, setSummary] = useState<Summary>();
   const rows=summary?.rows??[];
   const overview=annualView?yearData:summary;
-  const { income, expense, balance }=overview??{income:0,expense:0,balance:0};
+  const dialog=useRef<HTMLDialogElement>(null);
+  const [importing,setImporting]=useState(false);
   const term = query.trim().toLocaleLowerCase('pt-BR');
   const visible = rows.filter(row =>
     (row.description + ' ' + row.category).toLocaleLowerCase('pt-BR').includes(term));
@@ -166,23 +183,33 @@ export default function App({user,logout,onUser}:{user?:User;onUser?:(u:User)=>v
         <button title="Recolher menu" onClick={()=>collapse(!compact)}><FiMenu/></button>
       </div>
       <div role="tablist" aria-orientation="vertical" aria-label="Áreas do financeiro">
-        {tabs.map(({name,icon:Icon},index)=><button key={name} id={'tab-'+index} title={name}
-          role="tab" aria-selected={tab===index} aria-controls={'panel-'+index} disabled={busy}
-          onClick={()=>switchTab(index)} tabIndex={tab===index?0:-1}
+        {tabs.map(({id,name,icon:Icon,pages},index)=><button key={id} id={'tab-'+id} title={name}
+          role="tab" aria-label={name} aria-selected={active?.id===id}
+          aria-controls={(pages?'group-':'panel-')+id} disabled={busy}
+          onClick={()=>switchTab(id)} tabIndex={(active?.id??0)===id?0:-1}
           onKeyDown={event=>{
-            const next={ArrowDown:(index+1)%tabs.length,ArrowUp:(index+tabs.length-1)%tabs.length,
-              ArrowLeft:(index+tabs.length-1)%tabs.length,ArrowRight:(index+1)%tabs.length,Home:0,End:tabs.length-1}[event.key];
-            if(next!==undefined){event.preventDefault();setTab(next);document.getElementById('tab-'+next)?.focus();}
+            const next=nextTab(event.key,index,tabs.length);
+            if(next!==undefined){
+              event.preventDefault();
+              setTab(tabs[next].id);
+              document.getElementById('tab-'+tabs[next].id)?.focus();
+            }
           }}><Icon aria-hidden="true"/><span>{name}</span></button>)}
       </div>
       <div className="profile"><span>{user?.nome}<small>{user?.id===1?'Titular':'Usuário '+user?.id}</small></span>
+        <button title="Minha conta" aria-label="Minha conta" aria-pressed={tab===10}
+          disabled={busy} onClick={()=>switchTab(10)}><FiSettings/></button>
         <button title="Sair" aria-label="Sair" onClick={logout}><FiLogOut/></button>
       </div>
     </aside>
     <main>
     <div className="mobileBrand"><button aria-label="Abrir menu" onClick={()=>drawer(true)}><FiMenu/></button>Meu Financeiro</div>
     <section className="heading">
-      <h1>{tabs[tab].name}</h1>
+      <h1 id="profileTitle" tabIndex={-1}>{active?.name??'Minha conta'}</h1>
+      {tab===1&&<button type="button" className="importButton" disabled={busy}
+        onClick={()=>{setImporting(true);dialog.current?.showModal();}}>
+        <FiUpload/> Importar extrato
+      </button>}
       {(tab===0||tab===4)&&<div className="periodModes" role="group" aria-label="Duração do período">
         {[false,true].map(mode=><button key={String(mode)} disabled={busy} aria-pressed={annual===mode}
           onClick={()=>{if(annual!==mode){setYearData(undefined);setAnnual(mode);}}}>{mode?'Anual · 12 meses':'Mensal'}</button>)}
@@ -194,54 +221,83 @@ export default function App({user,logout,onUser}:{user?:User;onUser?:(u:User)=>v
       </nav>}
     </section>
     {summary ? <>
+      {tabs.map(group=>group.pages&&<div key={group.id} role="tabpanel" id={'group-'+group.id}
+        aria-labelledby={'tab-'+group.id} hidden={active?.id!==group.id}>
+        <div className="pageTools">
+          <div className="pageTabs" role="tablist" aria-label={group.name}>
+            {group.pages.map(({id,name},index)=><button key={id} role="tab" id={'page-'+id}
+              aria-controls={'panel-'+id} disabled={busy} aria-selected={tab===id}
+              tabIndex={tab===id?0:-1} onClick={()=>setTab(id)}
+              onKeyDown={event=>{
+                const next=nextTab(event.key,index,group.pages!.length);
+                if(next!==undefined){event.preventDefault();switchTab(group.pages![next].id);}
+              }}>{name}</button>)}
+          </div>
+
+        </div>
+        {group.pages.map(({id})=><div key={id} role="tabpanel" id={'panel-'+id}
+          aria-labelledby={'page-'+id} hidden={tab!==id}>
+            {id===2&&tab===id && (summary.savings ? <SavingsPanel key={month} savings={summary.savings} month={month} accounts={banks.accounts}
+        busy={busy} setBusy={setBusy} onSaved={() => reloadSavings(n => n + 1)} />
+        : <p role="alert">Reinicie o sistema para ativar o cofrinho e o saldo acumulado.</p>)}
+            {id===3&&tab===id && <Investments key={month} month={month} busy={busy} setBusy={setBusy} openSavings={()=>switchTab(2)}/>}
+            {id===7&&tab===id&&<Planning key={month} month={month} categories={categories} busy={busy} setBusy={setBusy}/>}
+        </div>)}
+      </div>)}
       <div role="tabpanel" id="panel-5" aria-labelledby="tab-5" hidden={tab!==5}>
-        {tab===5&&<Accounts key={month} {...banking}/>}
+        {tab===5&&<>
+          <section aria-labelledby="accountsTitle">
+            <h2 id="accountsTitle">Contas bancárias</h2>
+            <Accounts key={month} {...banking}/>
+          </section>
+          <section className="creditSection" aria-labelledby="cardsTitle">
+            <div className="creditHeading">
+              <h2 id="cardsTitle">Cartões de crédito</h2>
+              <button className="importButton" disabled={busy}
+            onClick={()=>{setScheduling(true);scheduleDialog.current?.showModal();}}>
+            <FiRepeat/> Agendamentos
+          </button>
+            </div>
+            <Cards key={month} {...banking} month={month} categories={categories}/>
+          </section>
+        </>}
       </div>
-      <div role="tabpanel" id="panel-6" aria-labelledby="tab-6" hidden={tab!==6}>
-        {tab===6&&<Cards key={month} {...banking} month={month} categories={categories}/>}
-      </div>
-      <div role="tabpanel" id="panel-7" aria-labelledby="tab-7" hidden={tab!==7}>
-        {tab===7&&<Planning key={month} month={month} categories={categories} busy={busy} setBusy={setBusy}/>}
-      </div>
-      <div role="tabpanel" id="panel-8" aria-labelledby="tab-8" hidden={tab!==8}>
-        {tab===8&&<Schedules {...banking} categories={categories}/>}
-      </div>
-      <div role="tabpanel" id="panel-9" aria-labelledby="tab-9" hidden={tab!==9}>
-        {tab===9&&<Statements {...banking} categories={categories}/>}
-      </div>
-      <div role="tabpanel" id="panel-10" aria-labelledby="tab-10" hidden={tab!==10}>
-        {tab===10&&<Security {...banking}/>}
-      </div>
-      <div role="tabpanel" id="panel-11" aria-labelledby="tab-11" hidden={tab!==11}>
-        {tab===11&&user&&<Profile user={user} onUser={onUser} busy={busy} setBusy={setBusy}/>}
-      </div>
-      {user?.id===1&&<div role="tabpanel" id="panel-12" aria-labelledby="tab-12" hidden={tab!==12}>
-        {tab===12&&<Users openProfile={()=>switchTab(11)}/>} 
+      <dialog ref={scheduleDialog} className="statementDialog scheduleDialog" aria-labelledby="scheduleTitle"
+        onCancel={e=>{if(busy)e.preventDefault();}} onClose={()=>setScheduling(false)}>
+        <div className="dialogHeading">
+          <h2 id="scheduleTitle">Agendamentos</h2>
+          <button type="button" aria-label="Fechar" disabled={busy} onClick={()=>scheduleDialog.current?.close()}><FiX/></button>
+        </div>
+        {scheduling&&<Schedules {...banking} categories={categories}/>}
+      </dialog>
+      {tab===10&&user&&<section aria-labelledby="profileTitle">
+        <Profile user={user} onUser={onUser} busy={busy} setBusy={setBusy}/>
+        <h2 className="securityTitle">Backup e segurança</h2>
+        <Security {...banking}/>
+      </section>}
+      {user?.id===1&&<div role="tabpanel" id="panel-11" aria-labelledby="tab-11" hidden={tab!==11}>
+        {tab===11&&<Users openProfile={()=>switchTab(10)}/>}
       </div>}
       <div role="tabpanel" id="panel-0" aria-labelledby="tab-0" hidden={tab !== 0}>
-      {overview?<><section className="cards">
-        <article className="balance"><span><i><BsWallet2 /></i>Saldo final em conta</span><b>{money(balance)}</b>
-          <small>Saldo inicial {money(overview.opening ?? 0)}</small></article>
-        <article><span><i className="in"><FiArrowDownLeft /></i>Receitas</span><b>{money(income)}</b></article>
-        <article><span><i className="out"><FiArrowUpRight /></i>Despesas</span><b>{money(expense)}</b></article>
-      </section>
+      {overview?<>{tab===0&&<MovementSummary data={overview}/>}
       {!!overview.adjustments && <p className="adjustment">Aberturas e ajustes no período · {money(overview.adjustments)}</p>}
       {tab===0&&<Planning annual={annual} key={month+String(annual)+':'+revision+':'+savingsRevision} month={month} categories={categories}
         busy={busy} setBusy={setBusy} open={()=>switchTab(7)}/>}
       <Dashboard annual={annualView} summary={overview} categories={categories} openEntries={() => switchTab(1)} openSavings={() => switchTab(2)} /></>:<p role="status">Carregando os 12 meses…</p>}
       </div>
-      <div role="tabpanel" id="panel-3" aria-labelledby="tab-3" hidden={tab !== 3}>
-        {tab === 3 && <Investments key={month} month={month} busy={busy} setBusy={setBusy} openSavings={()=>switchTab(2)}/>}
-      </div>
       <div role="tabpanel" id="panel-4" aria-labelledby="tab-4" hidden={tab !== 4}>
-        {tab === 4 && <Reports openProfile={()=>switchTab(11)} annual={annual} key={month+String(annual)} month={month} busy={busy} setBusy={setBusy}/>}
-      </div>
-      <div role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden={tab !== 2}>
-      {tab === 2 && (summary.savings ? <SavingsPanel key={month} savings={summary.savings} month={month} accounts={banks.accounts}
-        busy={busy} setBusy={setBusy} onSaved={() => reloadSavings(n => n + 1)} />
-        : <p role="alert">Reinicie o sistema para ativar o cofrinho e o saldo acumulado.</p>)}
+        {tab === 4 && <Reports openProfile={()=>switchTab(10)} annual={annual} key={month+String(annual)} month={month} busy={busy} setBusy={setBusy}/>}
       </div>
       <div role="tabpanel" id="panel-1" aria-labelledby="tab-1" hidden={tab !== 1}>
+      {tab===1&&<MovementSummary data={summary}/>}
+      <dialog ref={dialog} className="statementDialog" aria-labelledby="importTitle"
+        onCancel={e=>{if(busy)e.preventDefault();}} onClose={()=>setImporting(false)}>
+        <div className="dialogHeading">
+          <h2 id="importTitle">Importar extrato</h2>
+          <button type="button" aria-label="Fechar" disabled={busy} onClick={()=>dialog.current?.close()}><FiX/></button>
+        </div>
+        {importing&&<Statements {...banking} categories={categories}/>}
+      </dialog>
       <section className="panel">
         <fieldset disabled={busy} style={{border:0,padding:0,margin:0,minWidth:0}}>
         <h2>{edit ? 'Editar lançamento' : 'Novo lançamento'}</h2>

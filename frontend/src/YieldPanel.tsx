@@ -42,7 +42,7 @@ export default function YieldPanel({ month }: { month: string }) {
     }
   }
 
-  return <details className="projection">
+  return <details open className="projection">
     <summary>Simular rendimento pelo CDI</summary>
     <small>Estimativa até o último dia do mês com CDI constante. Não altera o dinheiro disponível.</small>
     <form onSubmit={calculate}>

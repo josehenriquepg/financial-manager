@@ -10,7 +10,7 @@ test('converte o percentual anual em fração e exibe reais sem dividir novament
   global.fetch = mock;
   try {
     render(<YieldPanel month="2026-12" />);
-    fireEvent.click(screen.getByText('Simular rendimento pelo CDI'));
+    expect(screen.getByText('Simular rendimento pelo CDI').closest('details')).toHaveAttribute('open');
     fireEvent.change(screen.getByLabelText('CDI anual (%)'),{target:{value:'11,15'}});
     fireEvent.click(screen.getByText('Calcular'));
     expect(await screen.findByText(/R\$\s*80,19/)).toBeInTheDocument();

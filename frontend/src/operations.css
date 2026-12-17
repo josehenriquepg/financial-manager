@@ -15,5 +15,5 @@
 .opsRows label span { display:grid; gap:4px }
 .opsRows select { flex:0 1 220px }
 .opsRows input[type=checkbox] { width:18px; height:18px; flex:none; accent-color:#11644f }
-.ops [role=alert] { padding:16px; background:#fff1e7; border-radius:12px; color:#862e18 }
+.ops [role=alert] { padding:16px; background:#fff1e7; border-radius:4px; color:#862e18 }
 .ops [role=status] { color:#183f58; font-weight:600 }

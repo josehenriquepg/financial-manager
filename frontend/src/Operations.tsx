@@ -122,7 +122,7 @@ export function Statements({categories,banks,busy,setBusy,refresh}:Props){
     }catch(e){say(message(e));}finally{setBusy(false);}
   }
   return <div className="ops">
-    <section className="panel"><h2>Extrato bancário</h2>
+    <section className="statementSource">
       <p>PicPay: envie o CSV original ou o PDF com texto. Também aceitamos OFX e CSV com Data, Descrição e Valor. Use valores negativos para despesas. Até 1.000 linhas e 4 MiB.</p>
       <form className="opsFields" onChange={()=>{list([]);say('');}} onSubmit={preview}>
         <AccountSelect accounts={banks.accounts}/>
@@ -131,7 +131,7 @@ export function Statements({categories,banks,busy,setBusy,refresh}:Props){
       </form>
       <p role="status">{notice}</p>
     </section>
-    {!!items.length&&<section className="panel">
+    {!!items.length&&<section className="statementReview">
       <h2>Revisão · {banks.accounts.find(a=>a.id===accountId)?.name}</h2>
       <p>{items.length} movimentos · {items.filter(r=>r.duplicate).length} duplicados · {items.filter(r=>r.internal).length} do cofrinho (desmarcados por padrão).</p>
       <p>Confira as categorias e desmarque transferências entre contas próprias. Duplicados são ignorados. Sem ID bancário, movimentos idênticos no mesmo dia contam uma vez.</p>

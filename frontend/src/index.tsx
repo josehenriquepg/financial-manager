@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import Login from './Login';
 import './bank.css';
+import './interface.css';
 import reportWebVitals from './reportWebVitals';
 
 const root = ReactDOM.createRoot(

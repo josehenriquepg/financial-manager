@@ -39,6 +39,8 @@ test('mantém o mês e separa busca, dashboard e cofrinho', async () => {
     fireEvent.change(screen.getByRole('searchbox'),{target:{value:'outro'}});
     expect(screen.getByText('Nenhum resultado')).toBeVisible();
     fireEvent.keyDown(screen.getByRole('tab',{name:'Lançamentos'}),{key:'ArrowRight'});
+    expect(screen.getByRole('tab',{name:'Investimentos'})).toHaveAttribute('aria-selected','true');
+    fireEvent.click(screen.getByRole('tab',{name:'Cofrinho'}));
     expect(screen.getByRole('tabpanel',{name:'Cofrinho'})).toBeVisible();
     fireEvent.click(screen.getByRole('tab',{name:'Visão geral'}));
     expect(screen.getByText('Remédio')).toBeVisible();

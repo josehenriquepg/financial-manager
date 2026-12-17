@@ -5,16 +5,16 @@ header,.heading,.toolbar,.row,nav,span,small,header strong,button,i,.search { di
 header,.heading,.toolbar { justify-content:space-between }
 header { padding:22px 0; border-bottom:1px solid #dce4eb; font-size:20px }
 small,.empty,span { color:#5a6b80; font-size:14px }
-i { justify-content:center; width:36px; height:36px; background:#eaf1fa; border-radius:12px; font-size:20px }
+i { justify-content:center; width:36px; height:36px; background:#eaf1fa; border-radius:4px; font-size:20px }
 header i,.primary { background:#146954; color:white }
 .heading { margin:32px 0 22px }
 h1,h2 { margin:0; letter-spacing:-.035em }
 h1 { font-size:32px }
 h2 { font-size:20px }
-nav,.panel,article { background:white; border:1px solid #e0e7ee; border-radius:18px; box-shadow:0 3px 8px #18375405 }
-nav { padding:3px; border-radius:12px }
+nav,.panel,article { background:white; border:1px solid #e0e7ee; border-radius:4px; box-shadow:none }
+nav { padding:3px; border-radius:4px }
 nav span { justify-content:center; min-width:175px; font-weight:600; color:inherit }
-button { background:transparent; color:#52647b; cursor:pointer; border:0; justify-content:center; padding:10px; border-radius:9px; font:600 15px 'Segoe UI',sans-serif }
+button { background:transparent; color:#52647b; cursor:pointer; border:0; justify-content:center; padding:10px; border-radius:4px; font:600 15px 'Segoe UI',sans-serif }
 button:hover { background:#e9f1f5 }
 button svg { font-size:17px }
 .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:20px }
@@ -22,7 +22,6 @@ article,.panel { padding:26px }
 article { overflow:hidden }
 article b { display:block; margin-top:16px; font-size:clamp(22px,2.4vw,32px); letter-spacing:-.035em; overflow-wrap:anywhere }
 .balance { position:relative; isolation:isolate; background:#113e3a; color:white }
-.balance:after { content:""; position:absolute; z-index:-1; width:205px; height:205px; right:-115px; bottom:-105px; border-radius:50%; box-shadow:0 0 0 22px #76efc514,0 0 0 46px #76efc510,0 0 0 70px #76efc509 }
 .balance span { color:#dcfff1 }
 .balance i { background:#ffffff1c }
 .in { color:#087958 }
@@ -32,7 +31,7 @@ i.out { background:#ffe9ed }
 .panel { margin-top:22px }
 form { display:grid; grid-template-columns:1.5fr 1.2fr 1fr 1fr auto; align-items:end; gap:14px; margin-top:20px }
 label { min-width:0; font-weight:600; font-size:14px }
-input,select,.primary { display:flex; width:100%; min-width:0; height:44px; font:400 15px "Segoe UI",sans-serif; border-radius:9px; padding:0 12px }
+input,select,.primary { display:flex; width:100%; min-width:0; height:44px; font:400 15px "Segoe UI",sans-serif; border-radius:4px; padding:0 12px }
 input,select { margin-top:8px; border:1px solid #ccd7df; background:white; color:inherit }
 .primary { font-weight:600; padding:0 20px }
 .primary:hover { background:#0b5141 }
@@ -40,7 +39,7 @@ input,select { margin-top:8px; border:1px solid #ccd7df; background:white; color
 .search { position:relative }
 .search svg { position:absolute; left:13px; color:#718095 }
 .search input { margin:0; padding-left:38px; height:39px }
-em { font:600 13px "Segoe UI"; border-radius:20px; padding:3px 9px; background:#edf2f7 }
+em { font:600 13px "Segoe UI"; border-radius:4px; padding:3px 9px; background:#edf2f7 }
 .toolbar { padding-bottom:20px }
 .empty,.row { border-top:1px solid #e5ebf1 }
 .empty { display:grid; justify-items:center; gap:8px; text-align:center; padding:40px 0 24px }
@@ -71,7 +70,7 @@ em { font:600 13px "Segoe UI"; border-radius:20px; padding:3px 9px; background:#
   .row { justify-content:space-between }
 }
 .balance small { margin-top:8px; color:#c6e9df }
-.savings { background:linear-gradient(110deg,#f3fbf7,#fff 75%); border-color:#c6e4da }
+.savings { background:white; border-color:#c6e4da }
 .savings-head,.savings-controls { display:flex; flex-wrap:wrap; align-items:center; gap:12px }
 .savings-head i { width:48px; height:48px; background:#d7f1e6; color:#146954; font-size:26px }
 .savings-head b { margin-left:auto; font-size:26px; overflow-wrap:anywhere }
@@ -98,7 +97,7 @@ em { font:600 13px "Segoe UI"; border-radius:20px; padding:3px 9px; background:#
 .projection dd { margin:4px 0; font-size:20px; font-weight:600; overflow-wrap:anywhere }
 @media(max-width:650px) { .savings form label { flex-basis:100% } }
 
-.tabs { display:flex; gap:6px; margin-top:20px; width:fit-content; padding:5px; border-radius:14px; background:#e6edf2 }
+.tabs { display:flex; gap:6px; margin-top:20px; width:fit-content; padding:5px; border-radius:4px; background:#e6edf2 }
 .tabs button { padding:11px 22px; font-weight:600 }
 .tabs button[aria-selected=true] { background:#fff; color:#11644f; box-shadow:0 2px 5px #162e4215 }
 .tabs button:hover:not([aria-selected=true]) { background:#ffffff85 }
@@ -119,7 +118,7 @@ em { font:600 13px "Segoe UI"; border-radius:20px; padding:3px 9px; background:#
 .distribution li { display:flex; justify-content:space-between; gap:10px; padding:10px 0; align-items:center; font-size:14px }
 .distribution li b { width:10px; height:10px; border-radius:50%; flex-shrink:0 }
 .distribution li strong { white-space:nowrap }
-.reserve { grid-column:1/-1; display:flex; gap:24px; align-items:center; flex-wrap:wrap; background:linear-gradient(115deg,#ebf9f3,#fff); border-color:#c6e4da }
+.reserve { grid-column:1/-1; display:flex; gap:24px; align-items:center; flex-wrap:wrap; background:#f6faf9; border-color:#c6e4da }
 .reserve i { width:48px; height:48px; background:#d7f1e6; color:#146954; font-size:26px }
 .reserve strong { display:block; margin-top:5px; font-size:19px }
 .reserve button { margin:0 0 0 auto }

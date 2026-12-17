@@ -18,7 +18,7 @@ function Cards({record,annual}:{record:Registro;annual:boolean}) {
       <article><span>Despesas</span><b>{reais(f.despesa)}</b></article>
       <article><span>Taxa de poupança</span><b>{f.taxaPoupanca==null?'Sem receita':f.taxaPoupanca.toLocaleString('pt-BR',{style:'percent',maximumFractionDigits:2})}</b></article>
     </div>
-    <section className="panel">
+    <section className="panel expenseDetail">
       <h2>Maiores despesas</h2>
       <small>{annual?'Comparação com o total dos 12 meses anteriores':'Comparação com a média dos três meses anteriores'}</small>
       {f.top5.length===0 && <p>Sem despesas registradas.</p>}
@@ -31,14 +31,13 @@ function Cards({record,annual}:{record:Registro;annual:boolean}) {
     </section>
     <div className="overview reviewGrid">
       <SpendingReview record={record} annual={annual}/>
+      <div className="reportActions">
       <section className="panel"><h2>Plano de aportes</h2>
         <p>Patrimônio de {reais(c.patrimonioTotal)} · {c.mesesCobertos==null?'Sem média para a reserva':numero(c.mesesCobertos)+' meses cobertos'}</p>
         {!r.planoAcaoInvestimentos.length && <small>{c.alocacao[0].meta==null?'Defina as metas em Investimentos.':'Sem sobra disponível para aportes.'}</small>}
         {r.planoAcaoInvestimentos.map(a=><div className="row" key={a.classeAtivo}><div><strong>{classes[a.classeAtivo]} · {reais(a.valorSugerido)}</strong><small>{a.justificativa}</small></div></div>)}
       </section>
-    </div>
-    <InvestmentGuide record={record}/>
-    <section className="panel"><h2>Metas do próximo mês</h2>
+      <section className="panel"><h2>Metas do próximo mês</h2>
       <ol>{r.metasProximoMes.map((t,k)=><li key={k}>{t}</li>)}</ol>
 
       <details><summary>Como o índice é calculado?</summary>
@@ -46,6 +45,9 @@ function Cards({record,annual}:{record:Registro;annual:boolean}) {
         <p>{annual?'A reserva usa a média mensal de gastos dos 12 meses escolhidos. A economia mensal estimada divide por 12 o excesso frente aos 12 meses anteriores.':'A média inclui os três meses anteriores, mesmo os que não têm registros. A economia potencial é o excesso sobre a média e não uma garantia de redução.'}</p>
       </details>
     </section>
+      </div>
+    </div>
+    <InvestmentGuide record={record}/>
   </>;
 }
 

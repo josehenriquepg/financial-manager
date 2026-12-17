@@ -1,0 +1,224 @@
+body {background:#f2f4f6;color:#182b38;font-size:14px}
+.workspace {--side:222px;--space:16px;font-variant-numeric:tabular-nums}
+.workspace main {width:min(1760px,calc(100% - 32px));padding:0 0 24px}
+.rail {padding:16px 10px;background:#123633}
+.rail .logo {padding:0 5px 14px}
+.rail [role=tablist] {margin:14px 0;gap:2px}
+.rail [role=tab] {padding:10px;gap:10px;min-height:38px}
+.rail [role=tab] svg {font-size:17px}
+.rail [role=tab][aria-selected=true] {background:#20534b;color:white;box-shadow:none}
+.profile {padding:12px 6px 0}
+.heading {margin:18px 0 14px;gap:12px}
+h1 {font-size:25px}
+h2 {font-size:17px}
+h1,h2 {letter-spacing:-.02em}
+button {padding:8px 10px;font-size:14px}
+nav, .periodModes {padding:2px}
+.periodModes button {padding:7px 12px}
+nav span {min-width:154px}
+.panel,article {padding:18px 20px;border-color:#d9e1e6}
+.panel,.overview,.bankArea .cards,.wealth .cards,.cardPicker {margin-top:var(--space)}
+.cards,.overview,.planGrid,.accountGrid {gap:var(--space)}
+.cards article {min-width:0}
+.cards article b {margin-top:8px;font-size:clamp(20px,1.8vw,27px);letter-spacing:-.02em}
+.cards article span {font-weight:600;gap:8px}
+.cards article i {background:none;width:auto;height:auto;font-size:17px}
+.cards article small {margin-top:5px}
+.balance {background:#12443d}
+.overview h2 {margin-bottom:12px}
+.overview .row,.wealth .row,.row {padding:14px 0}
+.toolbar {padding-bottom:12px}
+.empty {padding:20px 0 10px}
+.distribution li {padding:7px 0}
+.planBars span {height:108px}
+form {gap:12px;margin-top:14px}
+input,select,.primary,.search input {height:38px;font-size:14px}
+input,select {margin-top:5px}
+input[type=checkbox] {height:auto}
+.workspace .panel .authForm button.primary {font-size:14px}
+.authBox {border:1px solid #d9e1e6;padding:26px}
+.authForm {gap:12px}
+.savings-controls,.savings details {margin-top:12px}
+.panel :is(article,.panel),.wealth .guide article {
+  background:none;border:0;border-radius:0;box-shadow:none;padding:12px 0;
+  border-top:1px solid #dce4e9
+}
+.wealth .guideFocus,.wealth .guide .ideaStep {border:0;border-radius:0;background:none;padding:0}
+.wealth .guideFocus {margin:12px 0}
+.ideas > div {margin:12px 0;gap:20px}
+.diagnosis div:first-child {background:none;border-radius:0;border-right:1px solid #ffffff50;padding:0 18px 0 0}
+.importButton {margin-left:auto;border:1px solid #9ebbb4;color:#105946;background:white;min-height:38px}
+.importButton:hover {background:#e8f2ef}
+body:has(.statementDialog[open]) {overflow:hidden}
+.statementDialog {width:min(880px,96vw);max-width:96vw;max-height:92dvh;padding:0;border:1px solid #cbd6db;border-radius:4px;color:inherit;overscroll-behavior:contain}
+.statementDialog::backdrop {background:rgb(11 28 33 / 48%)}
+.dialogHeading {display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:white;border-bottom:1px solid #dce4e9;padding:9px 18px;z-index:1}
+.statementDialog .ops {padding:0 18px 18px}
+.statementDialog .opsFields {gap:12px}
+.statementDialog .opsFields input {padding:6px;min-height:38px}
+.statementReview {margin-top:16px;padding-top:16px;border-top:1px solid #ccd7df}
+.statementReview .opsRows {max-height:42dvh}
+.statementReview .opsRows>div {padding:7px 0}
+.statementReview select {margin:0}
+.statementDialog button:disabled {opacity:.55;cursor:wait}
+@media(min-width:981px) and (max-width:1320px){
+  .entryForm {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:980px){
+  .workspace main {width:calc(100% - 28px)}
+  .heading {margin:12px 0}
+}
+@media(max-width:650px){
+  .workspace {--space:10px}
+  .workspace main {width:calc(100% - 20px)}
+  .heading {gap:8px}
+  .panel,article {padding:12px}
+  .cards article b {font-size:clamp(16px,4.5vw,21px)}
+  .cards .balance b {font-size:23px}
+  .importButton {margin:0}
+  .statementDialog .ops {padding:0 12px 12px}
+  .statementReview .opsRows select {flex-basis:100%}
+  .statementDialog .opsFields {display:grid;grid-template-columns:minmax(0,1fr)}
+  .statementDialog .opsFields input {width:100%}
+  .diagnosis div:first-child {border:0}
+}
+
+.rail [role=tab][aria-selected=true],.profile button[aria-pressed=true] {background:#24574f;color:white;border:0;box-shadow:none}
+.rail [role=tab]:focus:not(:focus-visible),.pageTabs button:focus:not(:focus-visible),#profileTitle:focus {outline:none}
+.rail [role=tab]:focus-visible {outline:1px dashed currentColor;outline-offset:-4px}
+.rail .profile {gap:4px}
+.rail .profile span {flex:1;min-width:0}
+.rail .profile button {margin:0;flex-shrink:0}
+.pageTools,.pageTabs {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pageTools {justify-content:space-between;border-bottom:1px solid #ced9de}
+.pageTabs button {border-radius:0;border-bottom:2px solid transparent;padding:12px 14px}
+.pageTabs button[aria-selected=true] {color:#105946;border-color:#146954}
+.pageTools .importButton {min-height:34px;margin:0 0 5px}
+.scheduleDialog .planGrid {grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.scheduleDialog .panel {border:0;padding:0;margin:0}
+.scheduleDialog .panel+.panel {border-left:1px solid #dce4e9;padding-left:18px}
+.scheduleDialog .ops {padding-top:16px}
+.securityTitle {margin-top:16px;padding-top:12px;border-top:1px solid #ced9de}
+@media(min-width:981px){.compact .rail .profile {flex-direction:column}}
+@media(max-width:700px){
+  .scheduleDialog .planGrid {grid-template-columns:100%}
+  .scheduleDialog .panel+.panel {border:0;border-top:1px solid #dce4e9;padding:14px 0 0}
+  .pageTabs {width:100%;gap:0}
+  .pageTabs button {flex:1 1 auto;font-size:13px;padding:10px 5px}
+  .pageTools .importButton {width:100%}
+}
+
+.creditSection {margin-top:16px;padding-top:12px;border-top:1px solid #cdd6dc}
+.creditHeading {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#panel-5 .bankArea {margin-top:8px}
+#panel-5 .accountGrid,#panel-5 .accountGrid h2,#panel-5 .accountGrid .bankLine {margin-top:10px}
+#panel-5 .empty {padding:14px}
+.workspace .authForm {margin:16px 0 0;gap:14px 16px}
+.workspace .authForm .primary {margin-top:0}
+.workspace .panel p:last-child {margin-bottom:0}
+.workspace .planSwitch {margin-top:10px}
+.workspace .planGrid p,.myAccount p {margin:8px 0}
+.workspace .planGrid>.panel,.myAccount>.panel,#panel-11 .panel {min-width:0;container-type:inline-size}
+.myAccount.overview,.securityTitle+.ops .planGrid {
+  grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start
+}
+#panel-11 .row>div {min-width:0}
+.myAccount .authForm small,.myAccount .authForm a {grid-column:1/-1}
+.myAccount .authForm:has(.removeKey) {grid-template-columns:repeat(2,minmax(0,1fr))}
+.myAccount .authForm label:has([name=chave]) {grid-column:1/-1}
+.myAccount .authForm .removeKey {height:38px}
+.myAccount .keyState {font-size:13px}
+@container (min-width:420px){
+  #panel-11 .authForm,.planning .authForm,.securityTitle+.ops .authForm,.myAccount .authForm {
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+  .authForm [role=alert],.authForm label:has([name=password]),.authForm label:has([type=file]) {grid-column:1/-1}
+  .workspace .authForm button.primary:last-child {grid-column:1/-1;width:fit-content;justify-self:end}
+}
+@container (max-width:340px){
+  .myAccount .authForm:has(.removeKey) {grid-template-columns:100%}
+}
+.wealth .reviewGrid {grid-template-columns:minmax(0,1fr);min-width:0}
+.wealth .reviewItem {padding:16px 0}
+.wealth .reviewItem dl {margin:14px 0}
+.wealth .reviewItem p {margin:6px 0 0}
+.wealth .reviewGrid .panel>p {margin:12px 0}
+.wealth .reviewGrid .panel>p:last-child {margin-bottom:0}
+.savings .projection dl {margin:14px 0;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
+.savings progress {margin:10px 0 4px}
+.savings details,.savings-controls {margin-top:18px}
+.savings summary {padding-top:16px}
+@media(max-width:1100px){
+  .myAccount.overview,.securityTitle+.ops .planGrid {grid-template-columns:minmax(0,1fr)}
+  .securityTitle+.ops .planGrid>.panel+.panel {margin-top:0}
+}
+@media(max-width:480px){
+  .creditHeading .importButton {width:100%}
+}
+.wealth .reviewGrid,.reportActions {align-items:start}
+.wealth .reviewGrid .panel {height:auto;align-self:start;margin:0}
+.reportActions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));min-width:0;gap:var(--space)}
+.reportActions li+li {margin-top:8px}
+.reportActions .row>div:only-child {display:grid;gap:6px}
+.wealth .expenseDetail h3 {margin:20px 0 12px}
+.expenseDetail>small {margin-bottom:14px;line-height:1.5}
+.expenseDetail .row {column-gap:20px;row-gap:8px}
+.expenseDetail .row small {margin-top:6px}
+.expenseDetail .row:last-child {padding-bottom:0}
+.planningSections {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));
+  align-items:start;
+  gap:clamp(16px,1.5vw,28px);
+  margin-top:22px
+}
+.planningSections>section {min-width:0}
+.planningSections .planGrid {grid-template-columns:minmax(0,1fr);align-items:start;margin-top:14px;gap:18px}
+#planningForm-budget .authForm {grid-template-columns:minmax(0,1fr)}
+.planningSections .planGrid>.panel {margin:0;height:auto}
+.planningSections h3 {font-size:16px;margin:0 0 10px}
+.planningSections .planActions {gap:12px;margin-top:6px}
+.savings details[open] summary {padding-bottom:14px}
+.savings details>small {line-height:1.6}
+.savings details form {margin:16px 0 8px;gap:14px}
+@media(max-width:650px){
+  .workspace {--space:14px}
+  .workspace .panel {padding:16px}
+  .workspace .scheduleDialog .panel {padding:0}
+  .expenseDetail .row {column-gap:12px}
+}
+
+#panel-11 .overview {grid-template-columns:minmax(0,1fr);align-items:start;gap:20px}
+#panel-11 .panel,.planningSections .panel,.wealth .reviewGrid .panel {
+  padding:clamp(18px,1.65vw,30px);
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere
+}
+#panel-11 .authForm,.planningSections .authForm {
+  margin-top:22px;
+  gap:20px 24px
+}
+#panel-11 .authForm :is(input,button),.planningSections .authForm :is(input,select,button) {
+  height:44px;
+  margin-top:8px
+}
+#panel-11 .authForm button.primary,.planningSections .authForm button.primary {min-width:min(100%,180px)}
+#panel-11 .panel>button {margin:0 0 12px;padding-left:0;text-align:left}
+#panel-11 .row {padding:18px 0;gap:12px}
+#panel-11 .row:last-child {padding-bottom:0}
+#panel-11 .row small {display:block;overflow-wrap:anywhere}
+.planningSections .planGrid p {margin:14px 0;line-height:1.65}
+.planningSections .planGrid p:last-child {margin:18px 0 0;padding-top:18px;border-top:1px solid #dce4e9}
+.planningSections .planGrid article {overflow:visible}
+.wealth .reviewGrid :is(.row>div,small,details,li,.reviewTitle h3) {min-width:0;overflow-wrap:anywhere}
+.reportActions ol {padding-inline-start:1.5em;margin-block:16px}
+.reportActions .row>div:only-child {grid-template-columns:minmax(0,1fr)}
+.wealth .spendingReview {display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 28px}
+.spendingReview>:is(h2,p,small) {flex:0 0 100%}
+.wealth .spendingReview .reviewItem {flex:1 1 380px;min-width:0;padding-block:18px}
+.wealth .spendingReview .reviewItem:last-child {padding-bottom:0}
+@media(max-width:650px){
+  #panel-11 .panel,.planningSections .panel,.wealth .reviewGrid .panel {padding:16px}
+  #panel-11 .authForm,.planningSections .authForm {gap:14px;margin-top:16px}
+}

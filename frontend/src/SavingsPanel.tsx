@@ -136,7 +136,7 @@ export default function SavingsPanel({ accounts=[], savings, month, busy, setBus
     {error && <p role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}
     <YieldPanel key={month + ':' + movements[0]?.id} month={month} />
-    <details>
+    <details open>
       <summary>Extrato do mês ({movements.length}) · {net > 0 ? '+' : ''}{money(net)}</summary>
       {!movements.length && <small>Nenhuma movimentação neste mês.</small>}
       {movements.map(m => <div className="row" key={m.id}>
