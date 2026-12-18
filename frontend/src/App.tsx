@@ -1,3 +1,4 @@
+import { demoMode, resetDemo } from './demoMode';
 import { useRef, FormEvent, useState, useEffect } from 'react';
 import { FiArrowDownLeft, FiArrowUpRight, FiCalendar, FiCheck, FiChevronLeft, FiChevronRight, FiMenu, FiRepeat, FiUpload, FiX, FiLogOut, FiSettings, FiUsers, FiCreditCard, FiGrid, FiTrendingUp, FiBarChart2, FiList, FiEdit2, FiInbox, FiPlus, FiSearch, FiTrash2 } from 'react-icons/fi';
 import { BsWallet2 } from 'react-icons/bs';
@@ -197,16 +198,20 @@ export default function App({user,logout,onUser}:{user?:User;onUser?:(u:User)=>v
           }}><Icon aria-hidden="true"/><span>{name}</span></button>)}
       </div>
       <div className="profile"><span>{user?.nome}<small>{user?.id===1?'Titular':'Usuário '+user?.id}</small></span>
-        <button title="Minha conta" aria-label="Minha conta" aria-pressed={tab===10}
+        {!demoMode && <><button title="Minha conta" aria-label="Minha conta" aria-pressed={tab===10}
           disabled={busy} onClick={()=>switchTab(10)}><FiSettings/></button>
-        <button title="Sair" aria-label="Sair" onClick={logout}><FiLogOut/></button>
+        <button title="Sair" aria-label="Sair" onClick={logout}><FiLogOut/></button></>}
       </div>
     </aside>
     <main>
     <div className="mobileBrand"><button aria-label="Abrir menu" onClick={()=>drawer(true)}><FiMenu/></button>Meu Financeiro</div>
+    {demoMode && <div className="demoNotice">
+      <span>Modo Demonstração (dados fictícios salvos no navegador)</span>
+      <button type="button" disabled={busy} onClick={resetDemo}>Restaurar dados originais</button>
+    </div>}
     <section className="heading">
       <h1 id="profileTitle" tabIndex={-1}>{active?.name??'Minha conta'}</h1>
-      {tab===1&&<button type="button" className="importButton" disabled={busy}
+      {!demoMode&&tab===1&&<button type="button" className="importButton" disabled={busy}
         onClick={()=>{setImporting(true);dialog.current?.showModal();}}>
         <FiUpload/> Importar extrato
       </button>}
@@ -343,5 +348,3 @@ export default function App({user,logout,onUser}:{user?:User;onUser?:(u:User)=>v
     </> : <p role="alert">{error || 'Carregando lançamentos…'}</p>}
   </main></div>;
 }
-
-

@@ -1,3 +1,4 @@
+import { demoMode } from './demoMode';
 import { FormEvent, useState, useEffect } from 'react';
 import YieldPanel from './YieldPanel';
 import { BsPiggyBank } from 'react-icons/bs';
@@ -99,7 +100,7 @@ export default function SavingsPanel({ accounts=[], savings, month, busy, setBus
           <div><dt>Ganho líquido no mês</dt><dd>{brl(actual.ganhoLiquidoMes)}</dd></div>
           <div><dt>IOF e IR provisionados</dt><dd>{brl(actual.iof)} · {brl(actual.ir)}</dd></div>
         </dl>
-        <small>CDI diário · Banco Central (SGS 12) · Juros apurados até {actual.referencia.split('-').reverse().join('/')}</small>
+        <small>{demoMode?'CDI simulado · 11,15% a.a. · Valores aproximados':'CDI diário · Banco Central (SGS 12)'} · Juros apurados até {actual.referencia.split('-').reverse().join('/')}</small>
       </>}
     </div>}
     {goal && <>

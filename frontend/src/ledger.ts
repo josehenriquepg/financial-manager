@@ -1,3 +1,5 @@
+import { demoMode } from './demoMode';
+
 export type Entry = {
   accountId: number;
   managed: boolean;
@@ -59,6 +61,7 @@ let currentUser = '';
 export function setCurrentUser(id?:number) { currentUser = id ? String(id) : ''; }
 
 export async function api<T>(path: string, options: RequestInit): Promise<T> {
+  if (demoMode) return (await import('./demo')).demoRequest<T>(path, options);
   const headers = new Headers(options.headers);
   headers.set('X-Finance-App','1');
   if(currentUser) headers.set('X-Finance-User',currentUser);

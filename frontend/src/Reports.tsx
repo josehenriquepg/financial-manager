@@ -1,3 +1,4 @@
+import { demoMode } from './demoMode';
 import { SpendingReview, InvestmentGuide } from './Insights';
 import { useEffect, useState } from 'react';
 import { api } from './ledger';
@@ -10,7 +11,7 @@ function Cards({record,annual}:{record:Registro;annual:boolean}) {
   return <>
     <section className="panel diagnosis" data-level={score.classificacao}>
       <div><strong>{score.pontos}<small>/100</small></strong><b>{score.classificacao}</b></div>
-      <div><small>{record.origem==='IA'?(r.ideiasInvestimento?.length?'Gemini':'Análise com IA'):'Diagnóstico local'} · {periodLabel(record.periodo,annual)} · {new Date(record.criado).toLocaleString('pt-BR')}</small>
+      <div><small>{record.origem==='IA'?demoMode?'IA simulada':(r.ideiasInvestimento?.length?'Gemini':'Análise com IA'):'Diagnóstico local'} · {periodLabel(record.periodo,annual)} · {new Date(record.criado).toLocaleString('pt-BR')}</small>
         <h2>Saúde financeira</h2><p>{r.diagnosticoGeral}</p></div>
     </section>
     <div className="cards">
@@ -68,7 +69,7 @@ export default function Reports({annual=false,month,busy,setBusy,openProfile}:{o
 
   async function generate(origem:Origem) {
     if(!history || busy) return;
-    if(origem==='IA' && !window.confirm('Enviar indicadores gerais ao Gemini? Sem valores nem descrições. Na cota gratuita, o Google pode usar o conteúdo para melhorar produtos. Pode haver cobrança se o faturamento estiver ativo.')) return;
+    if(!demoMode && origem==='IA' && !window.confirm('Enviar indicadores gerais ao Gemini? Sem valores nem descrições. Na cota gratuita, o Google pode usar o conteúdo para melhorar produtos. Pode haver cobrança se o faturamento estiver ativo.')) return;
     setBusy(true); setError('');
     try {
       const novo=await api<Registro>(endpoint,jsonRequest('POST',{periodo:month,origem}));
@@ -82,17 +83,17 @@ export default function Reports({annual=false,month,busy,setBusy,openProfile}:{o
   return <div className="wealth">
     <section className="panel">
       <h2>Diagnóstico de {periodLabel(month,annual)}</h2>
-      <p>Use o diagnóstico local ou peça ao Gemini uma análise com alternativas de investimento. Dados iguais reutilizam o relatório salvo.</p>
+      <p>{demoMode ? 'Análises simuladas no navegador. Nenhum dado é enviado ao Gemini.' : 'Use o diagnóstico local ou peça ao Gemini uma análise com alternativas de investimento. Dados iguais reutilizam o relatório salvo.'}</p>
       <div className="financeIntro">
         <button className="primary" disabled={busy||!history} onClick={()=>generate('LOCAL')}>Gerar diagnóstico local</button>
-        <button disabled={busy||!history?.iaDisponivel} onClick={()=>generate('IA')}>Analisar com Gemini</button>
+        <button disabled={busy||!history?.iaDisponivel} onClick={()=>generate('IA')}>{demoMode?'Simular análise com IA':'Analisar com Gemini'}</button>
         {busy && <small role="status">Preparando análise…</small>}
       </div>
       {history && !history.iaDisponivel && <div><small>Para usar o Gemini, salve sua chave em Minha conta. A API pode gerar cobrança.</small>
         {openProfile&&<button disabled={busy} onClick={openProfile}>Configurar minha chave</button>}</div>}
-      <details><summary>Quais dados o Gemini recebe?</summary>
+      {!demoMode && <details><summary>Quais dados o Gemini recebe?</summary>
         <p>Classificação financeira, resultado positivo ou negativo, faixa de cobertura da reserva, classes do plano e sinais de sobra, recorrência, metas e gastos acima da média. Os valores, nomes, descrições e categorias de gastos ficam no servidor local.</p>
-      </details>
+      </details>}
       {error && <p role="alert">{error}</p>}
     </section>
     {record && <Cards record={record} annual={annual}/>}

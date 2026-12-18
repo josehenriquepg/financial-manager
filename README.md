@@ -4,6 +4,10 @@
 
 ## 🇧🇷 Português
 
+[**Abrir demonstração online**](https://josehenriquepg.github.io/financial-manager/)
+
+A demonstração no GitHub Pages é estática. Usa dados fictícios no `localStorage` deste navegador, sem servidor de aplicação, banco de dados ou chamadas ao Gemini. Use **Restaurar dados originais** para desfazer as alterações. Evite inserir dados pessoais. A versão local completa usa a API Java, PostgreSQL e, opcionalmente, o Gemini. Importação de extratos, usuários e backups estão disponíveis na versão local.
+
 ### Visão geral
 
 Meu Financeiro é uma aplicação local de finanças pessoais. Reúne movimentações bancárias, faturas e investimentos para mostrar quanto sobrou no período, quais despesas aumentaram e por quantos meses a reserva cobre os gastos médios.
@@ -72,6 +76,10 @@ A configuração padrão dispensa um arquivo `.env`. Se necessário, defina as v
 
 **Restauração.** Em **Minha conta → Backup e segurança**, use o mesmo e-mail e a frase original do backup. A restauração substitui os dados financeiros atuais. O arquivo não inclui cadastros, senhas ou chaves de API.
 
+### Build da demonstração
+
+O [workflow do GitHub Pages](.github/workflows/deploy.yml) publica o frontend da branch `main` com `PUBLIC_URL=/financial-manager` e `REACT_APP_DEMO=true`. Em **Settings → Pages**, selecione **GitHub Actions**. Para testar sem backend, execute `$env:REACT_APP_DEMO='true'; npm.cmd --prefix frontend start` em uma sessão separada do PowerShell após instalar as dependências.
+
 ### Testes e compilação
 
 Execute na raiz após a instalação das dependências. O inicializador pula os testes Java.
@@ -87,6 +95,10 @@ npm.cmd --prefix frontend run build
 ---
 
 ## 🇺🇸 English
+
+[**Open the live demo**](https://josehenriquepg.github.io/financial-manager/)
+
+The GitHub Pages demo is static. It stores fictional data in this browser’s `localStorage` without an application server, database or Gemini requests. Select **Restaurar dados originais** to reset your changes. Avoid entering personal information. The full local version uses the Java API, PostgreSQL and optional live Gemini integration. Statement imports, user management and backups are available locally.
 
 ### Overview
 
@@ -155,6 +167,10 @@ The default setup requires no `.env` file. If needed, set variables in PowerShel
 **Gemini.** Save a personal [Google AI Studio](https://aistudio.google.com/apikey) key under **Minha conta → Gemini**. After confirmation, the application sends aggregate indicators without names, descriptions or monetary amounts. API usage may incur [charges](https://ai.google.dev/gemini-api/docs/pricing).
 
 **Restoring data.** Under **Minha conta → Backup e segurança**, use the same email address and original backup passphrase. Restoring replaces current financial data. The file excludes user accounts, passwords and API keys.
+
+### Demo build
+
+The [GitHub Pages workflow](.github/workflows/deploy.yml) deploys the frontend from `main` with `PUBLIC_URL=/financial-manager` and `REACT_APP_DEMO=true`. Select **GitHub Actions** under **Settings → Pages**. To test without a backend, run `$env:REACT_APP_DEMO='true'; npm.cmd --prefix frontend start` in a separate PowerShell session after installing dependencies.
 
 ### Tests and build
 

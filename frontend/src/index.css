@@ -133,3 +133,23 @@ em { font:600 13px "Segoe UI"; border-radius:4px; padding:3px 9px; background:#e
   .heading { margin-top:22px }
 }
 
+
+.demoNotice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background: #e0f3ed;
+  color: #104e42;
+  font-size: 14px;
+}
+.demoNotice button {
+  color: inherit;
+  border: 1px solid #79b6a6;
+  background: white;
+  padding: 6px 10px;
+  border-radius: 4px;
+}
