@@ -1,178 +1,80 @@
+[🇧🇷 Português](#-português) | [🇺🇸 English](#-english)
+
 # Meu Financeiro
 
-Gerenciador de finanças pessoais para uso local. Reúna contas, cartões e investimentos, importe extratos e acompanhe a evolução do seu orçamento por mês ou em períodos de 12 meses.
-
-**React 18 · TypeScript · Java 21 · Spring Boot 4 · PostgreSQL**
-
-[Início rápido](#início-rápido) · [Funcionalidades](#funcionalidades) · [Configuração](#configuração) · [Importação](#importação-de-extratos) · [Backup](#backup-e-restauração) · [Desenvolvimento](#desenvolvimento)
-
-## 📸 Screenshots
+## 🇧🇷 Português
 
 ### Visão geral
 
-[![Visão geral com saldo, receitas, despesas e fluxo de caixa](docs/images/financial-manager.png)](docs/images/financial-manager.png)
+Meu Financeiro é uma aplicação local de finanças pessoais. Reúne movimentações bancárias, faturas e investimentos para mostrar quanto sobrou no período, quais despesas aumentaram e por quantos meses a reserva cobre os gastos médios.
+
+### Telas do sistema
+
+[![Visão geral com fluxo de caixa e taxa de poupança](docs/images/financial-manager.png)](docs/images/financial-manager.png)
 
 <table>
+  <tr><th width="50%">Investimentos</th><th width="50%">Análise financeira</th></tr>
   <tr>
-    <th width="50%">Investimentos</th>
-    <th width="50%">Análise financeira</th>
-  </tr>
-  <tr>
-    <td><a href="docs/images/financial-manager-investimentos.png"><img src="docs/images/financial-manager-investimentos.png" alt="Patrimônio, reserva de emergência e distribuição da carteira" width="100%"></a></td>
-    <td><a href="docs/images/financial-manager-analise.png"><img src="docs/images/financial-manager-analise.png" alt="Diagnóstico mensal de saúde financeira e taxa de poupança" width="100%"></a></td>
+    <td><a href="docs/images/financial-manager-investimentos.png"><img src="docs/images/financial-manager-investimentos.png" alt="Distribuição da carteira e reserva de emergência" width="100%"></a></td>
+    <td><a href="docs/images/financial-manager-analise.png"><img src="docs/images/financial-manager-analise.png" alt="Diagnóstico mensal de saúde financeira" width="100%"></a></td>
   </tr>
 </table>
 
-*Demonstração com dados fictícios.*
+*Telas com dados fictícios. Clique para ampliar.*
 
-## Início rápido
+### Funcionalidades
 
-O inicializador [dev.cjs](dev.cjs) foi preparado para **Windows e PowerShell**. Instale Node.js 20 ou superior com npm, JDK 21, Maven e os binários do PostgreSQL 16. A chave do Gemini é opcional.
+- **Fluxo de caixa** — Consulte o mês selecionado ou os 12 meses encerrados nele. O saldo final de cada mês passa a ser o saldo inicial do seguinte.
+- **Lançamentos** — Cadastre, pesquise e edite movimentações. Revise extratos CSV, OFX ou PDF com texto do PicPay antes de importar. Limite de 4 MiB e 1.000 movimentos por arquivo.
+- **Contas e cartões** — Transfira valores, concilie saldos e acompanhe limites, parcelas, faturas, estornos e agendamentos.
+- **Planejamento** — Defina limites por categoria, acompanhe metas financeiras e compare a alocação da carteira com os percentuais desejados.
+- **Cofrinho** — Consulte o CDI diário do Banco Central, simule rendimentos e acompanhe o principal, o IOF e o IR por aporte.
+- **Análise financeira** — Compare diagnósticos mensais ou anuais, identifique gastos recorrentes e consulte sugestões de aportes. O diagnóstico local funciona sem chave de API.
+- **Usuários e backup** — O titular cadastra usuários com dados financeiros separados. Cada usuário pode exportar e restaurar sua carteira em um arquivo criptografado `.mfb`.
 
-Na raiz do repositório, execute
+### Tecnologias e arquitetura
+
+| Camada | Implementação |
+| --- | --- |
+| [Interface](frontend/src) | React 18, TypeScript e React Scripts. O [proxy de desenvolvimento](frontend/src/setupProxy.js) encaminha `/api` para a aplicação Java. |
+| [API REST](backend/src/main/java/br/com/financeiro) | Java 21, Spring Boot 4.1.1 e Maven. Centraliza regras financeiras, autenticação e integrações. Apache PDFBox extrai texto de extratos PDF. |
+| [Persistência](backend/src/main/resources) | PostgreSQL via Spring JDBC. Scripts SQL inicializam as tabelas. O titular usa o esquema `public` e os demais usuários usam `finance_<id>`. |
+
+### Execução local
+
+O [inicializador](dev.cjs) utiliza **Windows e PowerShell**. Instale Node.js 20 ou superior com npm, JDK 21, Maven e os binários do PostgreSQL 16. Se já clonou o projeto, execute apenas o último comando na raiz.
 
 ```powershell
+git clone https://github.com/josehenriquepg/financial-manager.git
+cd financial-manager
 npm.cmd run dev
 ```
 
-Na primeira execução, o inicializador instala as dependências do frontend, compila o backend e prepara uma instância local do PostgreSQL. Quando a API estiver pronta, ele inicia o React. Essa etapa pode exigir acesso à internet para baixar dependências.
+Na primeira execução, o inicializador instala as dependências do frontend, prepara o PostgreSQL local na porta `55432` e compila a API. Quando a API responde na porta `8080`, o React inicia na porta `3000`.
 
-1. Abra [http://127.0.0.1:3000](http://127.0.0.1:3000) após a compilação.
-2. Em uma instalação nova, cadastre o titular com nome, e-mail e senha de 10 a 128 caracteres. Se já existe um titular, entre com suas credenciais.
-3. Em **Contas e Cartões → Contas bancárias**, edite a conta principal. Se for importar um extrato, informe o saldo anterior ao primeiro lançamento para evitar duplicidade.
-4. Use **Ctrl + C** no terminal para encerrar os serviços iniciados pelo projeto.
+1. Abra [http://127.0.0.1:3000](http://127.0.0.1:3000). Em uma instalação nova, cadastre o titular com nome, e-mail e senha de 10 a 128 caracteres.
+2. Em **Contas e Cartões**, informe o saldo anterior ao primeiro lançamento que será importado. Em **Lançamentos → Importar extrato**, selecione a conta e revise os movimentos.
+3. Para encerrar os serviços iniciados pelo projeto, pressione **Ctrl + C** no terminal.
 
-> **Já usava o projeto?** O usuário 1 mantém o histórico existente no PostgreSQL. Se esse cadastro ainda estiver pendente, a primeira pessoa a concluí-lo terá acesso aos dados. Registros da versão antiga em `localStorage` não são migrados automaticamente.
+### Configuração opcional
 
-## Funcionalidades
+A configuração padrão dispensa um arquivo `.env`. Se necessário, defina as variáveis no PowerShell antes de iniciar o projeto, por exemplo, `$env:JAVA21_HOME = 'C:\Java\jdk-21'`.
 
-O menu lateral pode ser recolhido no computador. No celular, use o botão de menu no topo. A engrenagem ao lado do nome abre **Minha conta**.
-
-| Onde acessar | O que você pode fazer |
+| Variável | Uso |
 | --- | --- |
-| **Visão geral** | Alternar entre o mês e os últimos 12 meses, comparar receitas e despesas e acompanhar a taxa de poupança e os gastos por categoria. |
-| **Lançamentos** | Consultar saldo final, receitas e despesas acima do formulário. Registrar, pesquisar e editar movimentações ou abrir **Importar extrato** sem sair da tela. |
-| **Investimentos → Carteira** | Consolidar posições, definir metas de alocação e estimar a cobertura da reserva de emergência. |
-| **Investimentos → Cofrinho** | Acompanhar aportes por lote e o CDI diário. O simulador e o extrato do mês aparecem expandidos e podem ser recolhidos. |
-| **Investimentos → Orçamentos e metas** | Definir limites por categoria e acompanhar metas financeiras na mesma tela, com formulários independentes. |
-| **Análise financeira** | Gerar diagnósticos mensais ou anuais, revisar aumentos de gastos e consultar o plano de aportes e as metas do próximo mês. O histórico alinha período, origem, pontuação e sobra. |
-| **Contas e Cartões** | Cadastrar contas, transferir valores e conciliar saldos. A seção de cartões fica logo abaixo, com limites, parcelas, faturas e estornos. |
-| **Contas e Cartões → Cartões de crédito → Agendamentos** | Abrir a agenda para programar receitas e despesas únicas, semanais, mensais ou anuais. |
-| **Usuários** | Cadastrar e consultar acessos. Disponível apenas para o titular. |
-| **Minha conta** | Editar o nome de exibição, configurar a chave individual do Gemini e acessar **Backup e segurança**. |
+| `JAVA21_HOME` | Diretório do JDK 21. O inicializador também verifica uma instalação local e `JAVA_HOME`. |
+| `PG_BIN` | Pasta dos executáveis do PostgreSQL. Padrão `C:\Program Files\PostgreSQL\16\bin`. |
+| `FINANCE_DATA` | Diretório dos dados locais. Padrão `.local/`. |
+| `DB_URL`, `DB_USER`, `DB_PASSWORD` | Para usar um PostgreSQL existente, defina a URL JDBC, o usuário e a senha. Com `DB_URL`, o inicializador não cria a instância local. |
+| `GEMINI_MODEL` | Modelo usado na análise opcional com Gemini. |
 
-### Como interpretar os números
+**Gemini.** Em **Minha conta → Gemini**, salve uma chave individual do [Google AI Studio](https://aistudio.google.com/apikey). Após confirmação, a aplicação envia indicadores agregados sem nomes, descrições ou valores monetários. O uso da API pode gerar [custos](https://ai.google.dev/gemini-api/docs/pricing).
 
-- **Período anual** inclui o mês selecionado e os 11 anteriores. Ao escolher setembro de 2026, por exemplo, a janela vai de outubro de 2025 a setembro de 2026. A comparação usa os 12 meses imediatamente anteriores.
-- **Saldo em conta** começa no fechamento anterior. Soma receitas, ajustes e resgates e desconta despesas e depósitos no cofrinho. Transferências internas se anulam no consolidado. Correções retroativas afetam os saldos seguintes.
-- **Cartões** seguem o regime de caixa. A compra compromete o limite e a despesa entra no fluxo quando a fatura é paga. Compras no dia do fechamento entram na próxima fatura. Juros do rotativo e multas não são estimados.
-- **Agendamentos** usam o horário de São Paulo. O backend verifica pendências a cada minuto e ao carregar a carteira. Uma regra do dia 31 usa o último dia dos meses curtos e depois volta ao dia original. Cancelar a regra preserva o histórico.
-- **Metas** usam o valor guardado informado manualmente. Atualizar uma meta não movimenta dinheiro. Os orçamentos sinalizam o consumo a partir de 80% do limite.
-
-O aplicativo registra operações para controle pessoal. Não envia pagamentos, ordens de investimento ou instruções ao banco.
-
-### Cofrinho e investimentos
-
-Cada depósito tem data, principal e percentual do CDI próprios. O backend consulta a [série 12 do Banco Central](https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados?formato=json&dataInicial=02/01/2025&dataFinal=06/01/2025) por intervalo de datas e guarda as taxas no PostgreSQL. Se faltar uma taxa necessária, o painel indica a pendência e suspende o resgate até completar o histórico.
-
-O cálculo capitaliza em dias úteis e usa dias corridos para IOF e IR. No resgate, os lotes mais antigos saem primeiro. O principal retorna à conta e somente os juros líquidos entram como receita. A simulação usa uma taxa anual constante e não altera o saldo.
-
-Em **Investimentos → Carteira**, informe quantidade, preço médio unitário e valor atual total. As cotações são manuais. O cofrinho já entra no patrimônio consolidado. O rebalanceamento estima aportes por classe sem exigir a venda de ativos.
-
-## Configuração
-
-| Serviço | Endereço local |
-| --- | --- |
-| Frontend | `http://127.0.0.1:3000` |
-| API | `http://127.0.0.1:8080/api` |
-| PostgreSQL gerenciado pelo projeto | `127.0.0.1:55432` |
-
-O React encaminha chamadas de `/api` ao Spring Boot. O inicializador procura o Maven do NetBeans 21 ou `mvn.cmd` no `PATH`. Se o JDK ou o PostgreSQL estiverem em outro diretório, ajuste as variáveis no mesmo terminal antes de iniciar.
-
-| Variável | Finalidade |
-| --- | --- |
-| `JAVA21_HOME` | Diretório do JDK 21. Tem prioridade sobre a instalação detectada e `JAVA_HOME`. |
-| `PG_BIN` | Pasta com `initdb.exe` e `pg_ctl.exe`. O padrão é `C:\Program Files\PostgreSQL\16\bin`. |
-| `FINANCE_DATA` | Diretório da instância local. O padrão é `.local/` na raiz do projeto. |
-| `DB_URL`, `DB_USER`, `DB_PASSWORD` | Conexão JDBC com um PostgreSQL administrado separadamente. |
-| `GEMINI_MODEL` | Modelo opcional. O padrão configurado é `gemini-3.1-flash-lite`. |
-
-Com `DB_URL` definida, o inicializador não cria, inicia ou encerra o PostgreSQL. Use um banco dedicado. A aplicação executa os scripts de inicialização e precisa de permissão para criar tabelas e schemas.
-
-### Usuários e privacidade
-
-O titular cria novas contas em **Usuários**. O usuário 1 utiliza o schema `public` para as finanças. Os demais recebem schemas `finance_<id>` com carteiras independentes. As senhas usam PBKDF2 com salt individual. A sessão expira após 30 minutos de inatividade e não há recuperação de senha por e-mail.
-
-A pasta `.local/` contém os dados e a senha gerada para o PostgreSQL. Preserve essa pasta e mantenha o servidor restrito ao computador local. Não inclua chaves, senhas, extratos reais ou backups no Git.
-
-### Análise financeira e Gemini
-
-**Gerar diagnóstico local** funciona sem chave. O Java calcula a pontuação, os alertas e os aportes. O índice combina equilíbrio financeiro, taxa de poupança e cobertura da reserva. Sem receita, a taxa de poupança fica indisponível.
-
-| Pontuação | Classificação |
-| --- | --- |
-| 0–29 | Crítico |
-| 30–54 | Atenção |
-| 55–79 | Saudável |
-| 80–100 | Excelente |
-
-A análise mensal compara as cinco maiores categorias de despesa com a média dos três meses anteriores. Na anual, a diferença entre os dois períodos de 12 meses é dividida por 12 para mostrar o aumento médio mensal. O aumento não representa economia garantida.
-
-Para usar **Analisar com Gemini**, abra **Minha conta → Gemini**, cole uma chave do [Google AI Studio](https://aistudio.google.com/apikey) e clique em **Salvar chave**. Cada usuário pode substituir ou remover a própria chave. O primeiro pedido externo verifica se a credencial é aceita. Remover a chave do aplicativo preserva os relatórios e não a revoga no Google.
-
-A chave fica criptografada com AES-256-GCM no cadastro do usuário no PostgreSQL. A chave de criptografia é derivada da senha de login com PBKDF2 e um salt específico para essa finalidade. A interface recebe apenas o estado da configuração. O backup financeiro não inclui credenciais. Ao restaurar em uma instalação nova, configure a integração novamente.
-
-A antiga variável compartilhada GEMINI_API_KEY deixou de ser usada. Não há migração automática. Revogue chaves expostas e crie uma nova para cada conta.
-
-A chamada exige confirmação e envia indicadores agregados, sem nomes, descrições, datas, categorias de gastos ou valores monetários. Consulte os [termos](https://ai.google.dev/gemini-api/terms) e os [preços](https://ai.google.dev/gemini-api/docs/pricing) antes de ativar.
-
-O histórico separa usuários, períodos, modos mensal e anual e origens local e IA. Dados idênticos reutilizam o diagnóstico salvo. Mudanças nas métricas, no modelo ou na versão do prompt podem gerar nova chamada. As sugestões têm caráter educativo.
-
-## Importação de extratos
-
-Em **Lançamentos**, clique em **Importar extrato**, selecione a conta, escolha o arquivo e clique em **Revisar extrato**. Confira categorias, duplicatas e transferências entre contas próprias antes de confirmar. A prévia não altera o saldo.
-
-| Formato | Requisitos |
-| --- | --- |
-| CSV | Cabeçalho com Data, Descrição e Valor. Aceita UTF-8 ou Windows-1252 e separação por ponto e vírgula, vírgula ou tabulação. |
-| OFX | Movimentos bancários com `STMTTRN`. O identificador `FITID` ajuda a distinguir operações semelhantes. |
-| PicPay | CSV original ou PDF textual da conta no modelo A4 compatível, sem senha, com até 150 páginas. PDFs digitalizados não têm suporte. |
-
-Cada arquivo pode ter até **4 MiB e 1.000 movimentos**. Exemplo de CSV com dados fictícios e despesas negativas.
-
-```csv
-Data;Descrição;Valor
-01/12/2026;Pagamento;2600,00
-02/12/2026;Mercado;-123,45
-```
-
-Sem identificador bancário, transações idênticas na mesma conta e data podem ser agrupadas. No PicPay, a comparação entre CSV e PDF usa data, hora, tipo, valor e os primeiros 50 caracteres da contraparte. Prefira o CSV para preservar nomes completos. Depósitos e resgates do cofrinho aparecem desmarcados. Selecioná-los cria lançamentos comuns e não altera a reserva.
-
-## Backup e restauração
-
-Abra a engrenagem ao lado do seu nome. Em **Minha conta → Backup e segurança**, confirme a senha de acesso e escolha uma frase de 12 a 128 caracteres. O arquivo `.mfb` protege a carteira com AES-256-GCM e PBKDF2-HMAC-SHA256. O limite é de 24 MiB antes da criptografia. Cadastros de usuários, credenciais e chaves de API ficam de fora.
-
-**A restauração substitui a carteira inteira do usuário conectado.** Faça um backup do estado atual antes de continuar.
-
-1. Entre com o mesmo e-mail usado na exportação.
-2. Escolha **Restaurar**, selecione o arquivo e informe a senha de acesso e a frase original.
-3. Confira as quantidades exibidas e digite `RESTAURAR` para confirmar.
-
-Guarde a frase separadamente. O sistema não consegue recuperá-la. Após a restauração, a agenda volta a processar as regras pendentes do arquivo.
-
-## Desenvolvimento
-
-| Caminho | Responsabilidade |
-| --- | --- |
-| [frontend/src](frontend/src) | Interface React, componentes, integração HTTP e testes de tela. |
-| [backend/src/main/java/br/com/financeiro](backend/src/main/java/br/com/financeiro) | API REST, regras financeiras, autenticação e integrações. |
-| [backend/src/main/resources](backend/src/main/resources) | Configuração, scripts SQL e esquema JSON do diagnóstico. |
-| [backend/src/test](backend/src/test) | Testes do backend. |
-| [dev.cjs](dev.cjs) | Inicialização e encerramento dos serviços locais. |
+**Restauração.** Em **Minha conta → Backup e segurança**, use o mesmo e-mail e a frase original do backup. A restauração substitui os dados financeiros atuais. O arquivo não inclui cadastros, senhas ou chaves de API.
 
 ### Testes e compilação
 
-Execute na raiz, com JDK 21, `mvn.cmd` e npm disponíveis no terminal. O inicializador pula os testes Java. Execute-os separadamente antes do commit.
+Execute na raiz após a instalação das dependências. O inicializador pula os testes Java.
 
 ```powershell
 mvn.cmd -f backend/pom.xml test
@@ -180,46 +82,88 @@ npm.cmd --prefix frontend test -- --watchAll=false --runInBand
 npm.cmd --prefix frontend run build
 ```
 
-Se ainda não iniciou a aplicação, instale as dependências do frontend com `npm.cmd --prefix frontend ci` antes dos testes.
+[Voltar ao topo](#meu-financeiro)
 
-### API local
+---
 
-As rotas usam o prefixo `/api`. A autenticação usa cookie de sessão HttpOnly. O [cliente HTTP](frontend/src/ledger.ts) envia `X-Finance-App: 1` nas mutações e `X-Finance-User` com o ID da sessão autenticada.
+## 🇺🇸 English
 
-| Método e rota | Uso |
+### Overview
+
+Meu Financeiro is a local personal finance application. It brings bank transactions, credit card statements and investments together to show how much money is left at the end of a period, which expenses have increased and how many months of average spending the emergency fund covers.
+
+### Screenshots
+
+[![Overview with cash flow and savings rate](docs/images/financial-manager.png)](docs/images/financial-manager.png)
+
+<table>
+  <tr><th width="50%">Investments</th><th width="50%">Financial analysis</th></tr>
+  <tr>
+    <td><a href="docs/images/financial-manager-investimentos.png"><img src="docs/images/financial-manager-investimentos.png" alt="Portfolio allocation and emergency fund" width="100%"></a></td>
+    <td><a href="docs/images/financial-manager-analise.png"><img src="docs/images/financial-manager-analise.png" alt="Monthly financial health report" width="100%"></a></td>
+  </tr>
+</table>
+
+*Screenshots use fictional data. Click to enlarge.*
+
+### Features
+
+- **Cash flow** — Review a selected month or the 12 months ending in that month. Each closing balance carries forward as the next month’s opening balance.
+- **Transactions** — Add, search and edit transactions. Preview CSV, OFX or text-based PicPay PDF statements before importing. Each file supports up to 4 MiB and 1,000 transactions.
+- **Accounts and cards** — Transfer funds, reconcile balances and track credit limits, installments, bills, refunds and scheduled transactions.
+- **Planning** — Set category budgets, track savings goals and compare the portfolio allocation with target percentages.
+- **Savings pot** — View daily CDI rates from the Central Bank of Brazil, simulate returns and track principal, financial transaction tax (IOF) and income tax (IR) for each deposit.
+- **Financial analysis** — Compare monthly or rolling 12-month reports, identify recurring expenses and review suggested contributions. Local reports require no API key.
+- **Users and backups** — The owner can create users with separate financial records. Each user can export and restore their data using an encrypted `.mfb` file.
+
+### Technology and architecture
+
+| Layer | Implementation |
 | --- | --- |
-| `GET /auth/session` | Consultar a sessão e o estado do primeiro acesso. |
-| `POST /auth/login` e `POST /auth/logout` | Iniciar ou encerrar a sessão. |
-| `GET /entries?month=2026-12&annual=true` | Consultar os 12 meses até dezembro de 2026. Omita `annual` para consultar o mês. |
-| `POST /entries` | Criar um lançamento. |
-| `PUT /entries/{id}?version=0` e `DELETE /entries/{id}?version=0` | Alterar ou remover a versão consultada. Conflitos de versão retornam HTTP 409. |
-| `GET /savings/history?month=2026-12` | Consultar a posição do cofrinho com o histórico de CDI. |
-| `GET /savings/yield?month=2026-12&cdiAnual=0.1115` | Simular o rendimento com taxa anual de 11,15%. |
-| `GET /reports` e `POST /reports` | Consultar ou gerar diagnósticos. Use `?annual=true` para o histórico anual. |
+| [Frontend](frontend/src) | React 18, TypeScript and React Scripts. The [development proxy](frontend/src/setupProxy.js) forwards `/api` requests to the Java application. |
+| [REST API](backend/src/main/java/br/com/financeiro) | Java 21, Spring Boot 4.1.1 and Maven. Handles financial calculations, authentication and integrations. Apache PDFBox extracts text from PDF statements. |
+| [Storage](backend/src/main/resources) | PostgreSQL via Spring JDBC. SQL scripts initialize the tables. The owner uses the `public` schema and other users use `finance_<id>`. |
 
-Exemplo de corpo para `POST /entries` na conta principal.
+### Run locally
 
-```json
-{
-  "date": "2026-12-02",
-  "category": "Supermercado",
-  "description": "Compras da semana",
-  "value": "123,45",
-  "accountId": 0
-}
+The [launcher](dev.cjs) targets **Windows and PowerShell**. Install Node.js 20 or later with npm, JDK 21, Maven and the PostgreSQL 16 binaries. If you already cloned the repository, run only the last command from its root.
+
+```powershell
+git clone https://github.com/josehenriquepg/financial-manager.git
+cd financial-manager
+npm.cmd run dev
 ```
 
-O extrato e os saldos de `/entries` usam centavos. A posição do CDI, a simulação e os relatórios financeiros usam reais. Para gerar uma análise local, envie `{"periodo":"2026-12","origem":"LOCAL"}` a `POST /reports`.
+On first launch, the script installs frontend dependencies, sets up local PostgreSQL on port `55432` and builds the API. Once the API responds on port `8080`, React starts on port `3000`.
 
-### Solução de problemas
+1. Open [http://127.0.0.1:3000](http://127.0.0.1:3000). On a fresh installation, register the owner with a name, email address and a password of 10–128 characters.
+2. Under **Contas e Cartões**, enter the balance immediately before the first transaction you plan to import. Under **Lançamentos → Importar extrato**, select the account and review the transactions.
+3. Press **Ctrl + C** in the terminal to stop the services started by the launcher.
 
-| Sintoma | Como resolver |
+### Optional configuration
+
+The default setup requires no `.env` file. If needed, set variables in PowerShell before starting the application, for example, `$env:JAVA21_HOME = 'C:\Java\jdk-21'`.
+
+| Variable | Purpose |
 | --- | --- |
-| O PowerShell bloqueia `npm.ps1` | Use `npm.cmd run dev` na raiz. |
-| Porta ocupada | Confira se outra instância está aberta nas portas 3000, 8080 ou 55432. |
-| Java ou PostgreSQL não encontrado | Revise `JAVA21_HOME`, `PG_BIN` e a disponibilidade de `mvn.cmd`. |
-| Uma mudança no Java não aparece | Encerre com **Ctrl + C** e execute `npm.cmd run dev` novamente para recompilar. |
+| `JAVA21_HOME` | JDK 21 directory. The launcher also checks a local installation and `JAVA_HOME`. |
+| `PG_BIN` | PostgreSQL executable directory. Defaults to `C:\Program Files\PostgreSQL\16\bin`. |
+| `FINANCE_DATA` | Local data directory. Defaults to `.local/`. |
+| `DB_URL`, `DB_USER`, `DB_PASSWORD` | To use an existing PostgreSQL instance, set the JDBC URL, username and password. Setting `DB_URL` skips local database setup. |
+| `GEMINI_MODEL` | Model used for optional Gemini analysis. |
 
-## Colaboradores
+**Gemini.** Save a personal [Google AI Studio](https://aistudio.google.com/apikey) key under **Minha conta → Gemini**. After confirmation, the application sends aggregate indicators without names, descriptions or monetary amounts. API usage may incur [charges](https://ai.google.dev/gemini-api/docs/pricing).
 
-[José Henrique](https://github.com/josehenriquepg)
+**Restoring data.** Under **Minha conta → Backup e segurança**, use the same email address and original backup passphrase. Restoring replaces current financial data. The file excludes user accounts, passwords and API keys.
+
+### Tests and build
+
+Run these commands from the repository root after installing dependencies. The launcher skips Java tests.
+
+```powershell
+mvn.cmd -f backend/pom.xml test
+npm.cmd --prefix frontend test -- --watchAll=false --runInBand
+npm.cmd --prefix frontend run build
+```
+
+[Back to top](#meu-financeiro)
