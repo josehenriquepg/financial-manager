@@ -44,6 +44,18 @@ Meu Financeiro é uma aplicação local de finanças pessoais. Reúne movimenta�
 | [API REST](backend/src/main/java/br/com/financeiro) | Java 21, Spring Boot 4.1.1 e Maven. Centraliza regras financeiras, autenticação e integrações. Apache PDFBox extrai texto de extratos PDF. |
 | [Persistência](backend/src/main/resources) | PostgreSQL via Spring JDBC. Scripts SQL inicializam as tabelas. O titular usa o esquema `public` e os demais usuários usam `finance_<id>`. |
 
+#### Estrutura do backend
+
+A API REST segue três camadas. O controller encaminha a requisição ao serviço, que consulta o repositório quando precisa acessar o banco.
+
+| Pacote | Responsabilidade |
+| --- | --- |
+| [`controller`](backend/src/main/java/br/com/financeiro/controller) | Mapeia as rotas HTTP, recebe os dados das requisições e retorna respostas e códigos de erro. |
+| [`service`](backend/src/main/java/br/com/financeiro/service) | Valida regras de negócio, calcula saldos e rendimentos e coordena transações e integrações externas. |
+| [`repository`](backend/src/main/java/br/com/financeiro/repository) | Executa consultas e gravações via Spring JDBC e converte os resultados do PostgreSQL em objetos Java. |
+
+[FinanceApplication.java](backend/src/main/java/br/com/financeiro/FinanceApplication.java) inicia o Spring Boot. [UsuarioBanco.java](backend/src/main/java/br/com/financeiro/UsuarioBanco.java) configura o pool de conexões e seleciona o esquema de cada usuário. Os [testes do backend](backend/src/test/java/br/com/financeiro/service) seguem a estrutura do pacote de serviços.
+
 ### Execução local
 
 O [inicializador](dev.cjs) utiliza **Windows e PowerShell**. Instale Node.js 20 ou superior com npm, JDK 21, Maven e os binários do PostgreSQL 16. Se já clonou o projeto, execute apenas o último comando na raiz.
@@ -135,6 +147,18 @@ Meu Financeiro is a local personal finance application. It brings bank transacti
 | [Frontend](frontend/src) | React 18, TypeScript and React Scripts. The [development proxy](frontend/src/setupProxy.js) forwards `/api` requests to the Java application. |
 | [REST API](backend/src/main/java/br/com/financeiro) | Java 21, Spring Boot 4.1.1 and Maven. Handles financial calculations, authentication and integrations. Apache PDFBox extracts text from PDF statements. |
 | [Storage](backend/src/main/resources) | PostgreSQL via Spring JDBC. SQL scripts initialize the tables. The owner uses the `public` schema and other users use `finance_<id>`. |
+
+#### Backend structure
+
+The REST API follows three layers. Each request flows from the controller to a service, which calls a repository when it needs database access.
+
+| Package | Responsibility |
+| --- | --- |
+| [`controller`](backend/src/main/java/br/com/financeiro/controller) | Maps HTTP routes, receives request data and returns responses and error status codes. |
+| [`service`](backend/src/main/java/br/com/financeiro/service) | Validates business rules, calculates balances and investment returns, and coordinates transactions and external integrations. |
+| [`repository`](backend/src/main/java/br/com/financeiro/repository) | Runs SQL queries and writes through Spring JDBC and maps PostgreSQL results to Java objects. |
+
+[FinanceApplication.java](backend/src/main/java/br/com/financeiro/FinanceApplication.java) starts Spring Boot. [UsuarioBanco.java](backend/src/main/java/br/com/financeiro/UsuarioBanco.java) configures the connection pool and selects each user’s database schema. [Backend tests](backend/src/test/java/br/com/financeiro/service) mirror the service package.
 
 ### Run locally
 

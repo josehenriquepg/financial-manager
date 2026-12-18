@@ -37,3 +37,4 @@ yarn-error.log*
 *.dump
 *.pgpass
 pgpass.conf
+/nbproject/private/

@@ -1,21 +1,22 @@
 package br.com.financeiro;
 
+import br.com.financeiro.service.Sessao;
+
 import com.zaxxer.hikari.HikariDataSource;
 import java.sql.*;
-import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.*;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 
 @Configuration
-class UsuarioBanco {
-    static final ThreadLocal<Long> ATUAL = new ThreadLocal<>();
+public class UsuarioBanco {
+    private static final ThreadLocal<Long> ATUAL = new ThreadLocal<>();
+
+    public static void selecionar(long id) { ATUAL.set(id); }
+    public static void limpar() { ATUAL.remove(); }
 
     /** O primeiro usuário mantém o schema original. Nenhum nome de schema vem da requisição. */
-    static String schema(long id) {
+    public static String schema(long id) {
         if (id<1) throw new IllegalArgumentException("Usuário inválido.");
         return id==1 ? "public" : "finance_"+id;
     }
@@ -41,28 +42,10 @@ class UsuarioBanco {
         return ds;
     }
 
-    /** Cria ou atualiza as tabelas financeiras de um usuário adicional dentro da transação. */
-    static void preparar(Connection conn,long id) throws SQLException {
-        if(id==1) return;
-        var nome=schema(id);
-        try(var st=conn.createStatement()) {
-            st.execute("CREATE SCHEMA IF NOT EXISTS "+nome);
-            st.execute("SET LOCAL search_path TO "+nome);
-            new ResourceDatabasePopulator(new ClassPathResource("schema.sql")).populate(conn);
-        }
-    }
-
-    /** Reaplica o esquema idempotente às carteiras adicionais na inicialização. */
     @Bean
-    ApplicationRunner atualizarUsuarios(DataSource ds, JdbcClient db) {
+    ApplicationRunner atualizarUsuarios(Sessao sessao) {
         return args -> {
-            for(var id:db.sql("SELECT id FROM public.finance_user WHERE id>1").query(Long.class).list()){
-                try(var conn=ds.getConnection()){
-                    conn.setAutoCommit(false);
-                    preparar(conn,id);
-                    conn.commit();
-                }
-            }
+            for (long id : sessao.adicionais()) sessao.inicializar(id);
         };
     }
 }
