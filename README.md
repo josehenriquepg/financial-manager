@@ -6,7 +6,22 @@ Gerenciador de finanças pessoais para uso local. Reúna contas, cartões e inve
 
 [Início rápido](#início-rápido) · [Funcionalidades](#funcionalidades) · [Configuração](#configuração) · [Importação](#importação-de-extratos) · [Backup](#backup-e-restauração) · [Desenvolvimento](#desenvolvimento)
 
-![Visão geral do Meu Financeiro com fluxo de caixa, taxa de poupança e despesas por categoria](docs/financial-manager.png)
+## 📸 Screenshots
+
+### Visão geral
+
+[![Visão geral com saldo, receitas, despesas e fluxo de caixa](docs/images/financial-manager.png)](docs/images/financial-manager.png)
+
+<table>
+  <tr>
+    <th width="50%">Investimentos</th>
+    <th width="50%">Análise financeira</th>
+  </tr>
+  <tr>
+    <td><a href="docs/images/financial-manager-investimentos.png"><img src="docs/images/financial-manager-investimentos.png" alt="Patrimônio, reserva de emergência e distribuição da carteira" width="100%"></a></td>
+    <td><a href="docs/images/financial-manager-analise.png"><img src="docs/images/financial-manager-analise.png" alt="Diagnóstico mensal de saúde financeira e taxa de poupança" width="100%"></a></td>
+  </tr>
+</table>
 
 *Demonstração com dados fictícios.*
 
