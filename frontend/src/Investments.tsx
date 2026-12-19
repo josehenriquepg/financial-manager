@@ -1,3 +1,4 @@
+import { demoMode } from './demoMode';
 import { FormEvent, useEffect, useState } from 'react';
 import { FiEdit2, FiPlus, FiTrash2 } from 'react-icons/fi';
 import { api } from './ledger';
@@ -14,6 +15,33 @@ export default function Investments({month,busy,setBusy,openSavings}:Props) {
   const [mode,setMode] = useState<'asset'|'targets'>();
   const [edit,setEdit] = useState<Ativo>();
   const [version,reload] = useState(0);
+  const [quoting,setQuoting] = useState(true);
+  const [attempt,refresh] = useState(0);
+  const [last,setLast] = useState('');
+  const [notice,setNotice] = useState('');
+
+  useEffect(()=>{
+    const ctrl = new AbortController();
+    setQuoting(true);
+    const timer = window.setTimeout(async ()=>{
+      try {
+        const result = await api<{atualizados:number;falhas:string[];atualizadoEm:string|null}>(
+          '/investments/quotes',{method:'POST',signal:ctrl.signal});
+        if(ctrl.signal.aborted) return;
+        if(result.atualizadoEm) setLast(new Date(result.atualizadoEm).toLocaleString('pt-BR'));
+        setNotice(result.falhas.length ? 'Sem atualização: '+result.falhas.join(', ') :
+          result.atualizados ? '' : 'Cadastre um ticker de renda variável ou cripto para atualizar.');
+      } catch {
+        if(!ctrl.signal.aborted) setNotice('Cotações indisponíveis. Confira os valores cadastrados.');
+      } finally {
+        if(!ctrl.signal.aborted) {
+          reload(v=>v+1);
+          setQuoting(false);
+        }
+      }
+    }, 100);
+    return ()=>{window.clearTimeout(timer);ctrl.abort();};
+  },[attempt]);
 
   useEffect(()=>{
     const controller = new AbortController();
@@ -52,8 +80,13 @@ export default function Investments({month,busy,setBusy,openSavings}:Props) {
   const defined=i.alocacao[0].meta!=null;
   return <div className="wealth">
     <div className="financeIntro"><small>Carteira atual · Orçamento do mês selecionado</small>
-      <button className="primary" disabled={busy} onClick={()=>show('asset')}><FiPlus/>Novo ativo</button>
+      <button disabled={busy||quoting||!!mode} onClick={()=>refresh(v=>v+1)}>
+        {quoting?'Atualizando…':'Atualizar Cotações'}
+      </button>
+      <button className="primary" disabled={busy||quoting} onClick={()=>show('asset')}><FiPlus/>Novo ativo</button>
     </div>
+    <small role="status">{demoMode?'Cotações simuladas':'Yahoo Finance · Binance · BRL'}
+      {last && ' · Última atualização: '+last}{notice && ' · '+notice}</small>
     {mode && <section className="panel" key={edit?.id||mode}>
       <h2>{mode==='targets'?'Metas de alocação':edit?'Editar posição':'Nova posição'}</h2>
       <p>{mode==='targets'?'Distribua 100% entre as quatro classes.':'Informe uma posição existente. O cadastro não debita a conta e o cofrinho já está incluído.'}</p>
@@ -62,7 +95,7 @@ export default function Investments({month,busy,setBusy,openSavings}:Props) {
           <input name={l.classe} type="number" min="0" max="100" step="0.01" required defaultValue={l.meta??0}/>
         </label>) : <>
           <label>Nome<input name="nome" required maxLength={100} defaultValue={a?.nome}/></label>
-          <label>Ticker (opcional)<input name="ticker" maxLength={25} defaultValue={a?.ticker||''}/></label>
+          <label>Ticker (opcional)<input name="ticker" placeholder="PETR4, HGLG11, BOVA11 ou BTC" maxLength={25} defaultValue={a?.ticker||''}/></label>
           <label>Classe<select name="classe" defaultValue={a?.classe}>{Object.entries(classes).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
           <label>Instituição<input name="instituicao" required maxLength={100} defaultValue={a?.instituicao}/></label>
           <label>Quantidade<input type="number" name="quantidade" required step="any" min="0.000000000001" defaultValue={a?.quantidade??1}/></label>
@@ -71,7 +104,7 @@ export default function Investments({month,busy,setBusy,openSavings}:Props) {
           <label>Liquidez<select name="liquidez" required defaultValue={a?.liquidez||''}><option value="" disabled>Selecione</option>{Object.entries(liquidity).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
           <label>Retorno esperado (% a.a.)<input type="number" step="0.0001" name="rentabilidadeEsperada" defaultValue={a?.rentabilidadeEsperada??''}/></label>
         </>}
-        <button className="primary" disabled={busy}>Salvar</button><button type="button" disabled={busy} onClick={()=>show()}>Cancelar</button>
+        <button className="primary" disabled={busy||quoting}>Salvar</button><button type="button" disabled={busy||quoting} onClick={()=>show()}>Cancelar</button>
       </form>
     </section>}
     {error && <p role="alert">{error}</p>}
@@ -83,7 +116,7 @@ export default function Investments({month,busy,setBusy,openSavings}:Props) {
     {i.cdiPendente && <p role="status">CDI pendente. O cofrinho fica fora da cobertura até liberar o resgate.</p>}
     <section className="panel">
       <div className="financeIntro"><h2>Distribuição da carteira</h2>
-        <button disabled={busy} onClick={()=>show('targets')}>{defined?'Editar metas':'Definir metas'}</button></div>
+        <button disabled={busy||quoting} onClick={()=>show('targets')}>{defined?'Editar metas':'Definir metas'}</button></div>
       <div className="allocation">{i.alocacao.map(l=><div key={l.classe} style={{width:l.atual+'%'}}/>)}</div>
       <div className="scrollTable"><table><thead><tr>{['Classe','Saldo','Atual','Meta','Desvio','Para equilibrar','Próximo aporte'].map(t=><th key={t}>{t}</th>)}</tr></thead>
         <tbody>{i.alocacao.map(l=><tr key={l.classe}><th><b/>{classes[l.classe]}</th><td>{reais(l.valor)}</td><td>{pct(l.atual)}</td>
@@ -97,14 +130,14 @@ export default function Investments({month,busy,setBusy,openSavings}:Props) {
     <section className="panel">
       <h2>Minhas posições</h2>
       <div className="row"><div><strong>Cofrinho</strong><small>Renda fixa · Valor bruto automático</small></div><strong>{reais(data.cofrinho)}</strong>
-        <button disabled={busy} onClick={openSavings}>Abrir cofrinho</button></div>
+        <button disabled={busy||quoting} onClick={openSavings}>Abrir cofrinho</button></div>
       {data.ativos.map(item=><div className="row" key={item.id}>
         <div><strong>{item.dados.nome} {item.dados.ticker}</strong>
           <small>{classes[item.dados.classe]} · {item.dados.instituicao} · {liquidity[item.dados.liquidez]||item.dados.liquidez}</small>
           <small>Aportado {reais(item.valorInvestido)} · Retorno esperado {pct(item.dados.rentabilidadeEsperada)}</small></div>
         <strong>{reais(item.dados.valorAtual)}</strong>
-        <div><button disabled={busy} aria-label={'Editar '+item.dados.nome} onClick={()=>{show('asset',item);window.scrollTo(0,0);}}><FiEdit2/></button>
-          <button disabled={busy} aria-label={'Excluir '+item.dados.nome} onClick={()=>{if(window.confirm('Remover '+item.dados.nome+' da carteira?')) save(path(item),{method:'DELETE'});}}><FiTrash2/></button></div>
+        <div><button disabled={busy||quoting} aria-label={'Editar '+item.dados.nome} onClick={()=>{show('asset',item);window.scrollTo(0,0);}}><FiEdit2/></button>
+          <button disabled={busy||quoting} aria-label={'Excluir '+item.dados.nome} onClick={()=>{if(window.confirm('Remover '+item.dados.nome+' da carteira?')) save(path(item),{method:'DELETE'});}}><FiTrash2/></button></div>
       </div>)}
     </section>
   </div>;

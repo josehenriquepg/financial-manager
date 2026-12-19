@@ -83,7 +83,7 @@ export default function SavingsPanel({ accounts=[], savings, month, busy, setBus
   return <section className="panel savings" aria-labelledby="cofrinho">
     <div className="savings-head">
       <i><BsPiggyBank /></i>
-      <div><h2 id="cofrinho">Cofrinho</h2><small>{calculated ? ready ? 'Saldo líquido' : 'Saldo líquido parcial' : 'Principal guardado'}</small></div>
+      <div><h2 id="cofrinho">Cofrinho</h2><small>{calculated ? ready ? 'Saldo líquido' : 'Saldo líquido estimado' : 'Principal guardado'}</small></div>
       <b>{calculated ? brl(actual.liquido) : money(saved)}</b>
     </div>
     {eligible && <div className="projection">
@@ -100,7 +100,7 @@ export default function SavingsPanel({ accounts=[], savings, month, busy, setBus
           <div><dt>Ganho líquido no mês</dt><dd>{brl(actual.ganhoLiquidoMes)}</dd></div>
           <div><dt>IOF e IR provisionados</dt><dd>{brl(actual.iof)} · {brl(actual.ir)}</dd></div>
         </dl>
-        <small>{demoMode?'CDI simulado · 11,15% a.a. · Valores aproximados':'CDI diário · Banco Central (SGS 12)'} · Juros apurados até {actual.referencia.split('-').reverse().join('/')}</small>
+        <small>{demoMode?'CDI simulado · 11,15% a.a. · Valores aproximados':'CDI diário · Banco Central (SGS 12)'} · {actual.pendente ? 'Estimativa até' : 'Juros apurados até'} {actual.referencia.split('-').reverse().join('/')}</small>
       </>}
     </div>}
     {goal && <>

@@ -6,6 +6,7 @@ import { api, Entry, Summary, money } from './ledger';
 
 import SavingsPanel from './SavingsPanel';
 
+import InstallApp from './InstallApp';
 import Investments from './Investments';
 import { periodLabel } from './finance';
 import Reports from './Reports';
@@ -219,6 +220,7 @@ export default function App({user,logout,onUser}:{user?:User;onUser?:(u:User)=>v
         {[false,true].map(mode=><button key={String(mode)} disabled={busy} aria-pressed={annual===mode}
           onClick={()=>{if(annual!==mode){setYearData(undefined);setAnnual(mode);}}}>{mode?'Anual · 12 meses':'Mensal'}</button>)}
       </div>}
+      <InstallApp/>
       {tab<8 && <nav aria-label="Período">
         <button aria-label="Mês anterior" disabled={busy || !summary || month === '1000-01'} onClick={() => changeMonth(summary!.previousMonth)}><FiChevronLeft /></button>
         <span><FiCalendar /> {annual&&(tab===0||tab===4)?periodLabel(month,true):title}</span>

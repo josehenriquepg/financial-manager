@@ -36,6 +36,25 @@ Meu Financeiro é uma aplicação local de finanças pessoais. Reúne movimenta�
 - **Análise financeira** — Compare diagnósticos mensais ou anuais, identifique gastos recorrentes e consulte sugestões de aportes. O diagnóstico local funciona sem chave de API.
 - **Usuários e backup** — O titular cadastra usuários com dados financeiros separados. Cada usuário pode exportar e restaurar sua carteira em um arquivo criptografado `.mfb`.
 
+### Cotações e rendimento do cofrinho
+
+Em **Investimentos → Carteira**, informe o ticker e a quantidade. Ao abrir a carteira, o sistema consulta os preços em reais e recalcula o valor das posições, o retorno e o lucro ou prejuízo. Use **Atualizar Cotações** para repetir a consulta e confira o horário da última atualização.
+
+| Ativo | Exemplos de ticker | Fonte |
+| --- | --- | --- |
+| Ações, FIIs e ETFs da B3 | `PETR4`, `HGLG11`, `BOVA11` | Yahoo Finance |
+| Criptomoedas com par em reais | `BTC`, `ETH` | Binance |
+
+As consultas dispensam chave de API. O backend reutiliza preços por até cinco minutos. Se uma cotação falhar, a carteira mantém o valor anterior e indica o ticker afetado. A demonstração simula variações no navegador.
+
+**CDI pendente.** A consulta à série 12 do Banco Central inclui dez dias anteriores à primeira data ausente. Para cada dia útil sem índice, o cofrinho estima o rendimento com a última taxa oficial dos dez dias anteriores ou aplica rendimento zero se não houver taxa recente. O saldo aparece como estimado e os resgates ficam pausados até a confirmação dos índices.
+
+### Aplicativo instalável (PWA)
+
+Quando o navegador oferecer a instalação, clique em **Instalar App** no cabeçalho. O aplicativo abre em janela própria e usa a mesma identidade visual do [favicon](frontend/public/favicon.svg).
+
+O [service worker](frontend/public/sw.js) guarda a interface e os arquivos estáticos da versão de produção para uso offline após o primeiro acesso. A demonstração usa dados do navegador. Na versão completa, login e operações financeiras continuam dependendo da API. As respostas da API ficam fora do cache.
+
 ### Tecnologias e arquitetura
 
 | Camada | Implementação |
@@ -139,6 +158,25 @@ Meu Financeiro is a local personal finance application. It brings bank transacti
 - **Savings pot** — View daily CDI rates from the Central Bank of Brazil, simulate returns and track principal, financial transaction tax (IOF) and income tax (IR) for each deposit.
 - **Financial analysis** — Compare monthly or rolling 12-month reports, identify recurring expenses and review suggested contributions. Local reports require no API key.
 - **Users and backups** — The owner can create users with separate financial records. Each user can export and restore their data using an encrypted `.mfb` file.
+
+### Market quotes and savings returns
+
+Under **Investimentos → Carteira**, enter the ticker and quantity. Opening the portfolio fetches prices in Brazilian reais and recalculates position values, returns, and profit or loss. Select **Atualizar Cotações** to refresh quotes and check the last update time.
+
+| Asset | Example tickers | Source |
+| --- | --- | --- |
+| B3 stocks, real estate funds (FIIs), and ETFs | `PETR4`, `HGLG11`, `BOVA11` | Yahoo Finance |
+| Cryptocurrencies with BRL trading pairs | `BTC`, `ETH` | Binance |
+
+No API key is required. The backend caches prices for up to five minutes. If a quote fails, the portfolio retains the previous value and flags the affected ticker. The demo simulates price changes in the browser.
+
+**Pending CDI rates.** The Central Bank of Brazil series 12 query includes ten days before the first missing date. For each business day without a published rate, the savings pot estimates returns using the latest official rate from the preceding ten days, or zero if none is available. The balance is marked as estimated and withdrawals remain paused until the missing rates are confirmed.
+
+### Installable app (PWA)
+
+When the browser offers installation, select **Instalar App** in the header. The app opens in a standalone window and shares its visual identity with the [favicon](frontend/public/favicon.svg).
+
+The [service worker](frontend/public/sw.js) caches the production interface and static assets for offline access after the first visit. The demo uses browser data. In the full version, sign-in and financial operations still require the API. API responses are excluded from the cache.
 
 ### Technology and architecture
 

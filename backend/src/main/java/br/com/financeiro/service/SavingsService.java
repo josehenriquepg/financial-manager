@@ -239,10 +239,8 @@ public class SavingsService {
         var serie = cdi.obter(desde, fim);
         var ultima = serie.taxas().isEmpty() ? null : serie.taxas().lastKey();
         var principal = lotes.stream().map(Aporte::valorAplicado).reduce(BigDecimal.ZERO, BigDecimal::add);
-        if (serie.pendente() != null && (ultima == null || !serie.pendente().isAfter(inicio)))
-            return new PosicaoReal(fim, ultima, serie.pendente(), principal, null,null,null,null,null,null,List.of());
-        // Uma lacuna interrompe a capitalização. Não se estima nem se liquida o dia faltante.
-        var corte = serie.pendente() == null ? fim : serie.pendente();
+        if (serie.pendente() != null) serie = cdi.estimar(serie, fim);
+        var corte = fim;
         var calc = new RendimentoCdi(serie.taxas());
         BigDecimal bruto = principal, liquido = principal, iof = BigDecimal.ZERO, ir = BigDecimal.ZERO;
         var posicoes = new ArrayList<Posicao>();

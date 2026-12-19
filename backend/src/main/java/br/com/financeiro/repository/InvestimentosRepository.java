@@ -21,6 +21,11 @@ public interface InvestimentosRepository extends RepositorioJdbc {
         return query.update()==1;
     }
 
+    default boolean atualizarValor(UUID id, long versao, BigDecimal total) {
+        return acesso().db().sql("UPDATE investment_asset SET valor_atual=?, version=version+1 WHERE id=? AND version=?")
+                .params(total, id, versao).update()==1;
+    }
+
     default List<Ativo> ativos() {
         return acesso().db().sql("SELECT * FROM investment_asset ORDER BY nome,id").query((rs,i) ->
             new Ativo(rs.getObject("id",UUID.class),rs.getLong("version"),

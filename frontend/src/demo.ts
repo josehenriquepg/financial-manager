@@ -667,6 +667,18 @@ function route(s: State, today: string, path: string, options: RequestInit) {
       return;
     }
     case 'investments': {
+      if (id === 'quotes' && !read) {
+        let atualizados = 0;
+        for (const ativo of s.assets) {
+          const a = ativo.dados;
+          if (!a.ticker?.trim() || !['RENDA_VARIÁVEL','CRIPTO'].includes(a.classe) || !a.valorAtual) continue;
+          const amplitude = a.classe === 'CRIPTO' ? 0.025 : 0.009;
+          a.valorAtual = Math.max(0.01,Math.round(a.valorAtual * (1 + (Math.random()*2-1)*amplitude)*100)/100);
+          ativo.versao++;
+          atualizados++;
+        }
+        return {atualizados, falhas:[], atualizadoEm:atualizados?new Date().toISOString():null};
+      }
       if (read) return portfolio(s, m, today);
       if (id === 'targets') {
         const targets = { ...s.targets };
