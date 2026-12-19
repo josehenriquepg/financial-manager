@@ -1,13 +1,21 @@
 package br.com.financeiro.service;
 
 import br.com.financeiro.repository.ContasRepository;
-
 import java.math.BigInteger;
-import java.time.*;
-import java.util.*;
-import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 
+/**
+ *
+ * @author josé henrique
+ */
 @Service
 public class Contas {
     private final ContasRepository repository;
@@ -44,7 +52,7 @@ public class Contas {
     }
 
     /** Retorna o consolidado no fim do mês e o disponível de hoje por conta. */
-    @Transactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     public Painel listar(String month) {
         var mes=Ledger.month(month);
         var contas=repository.contas()

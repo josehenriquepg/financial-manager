@@ -1,10 +1,15 @@
 package br.com.financeiro.service;
 
 import br.com.financeiro.UsuarioBanco;
-
-import org.springframework.scheduling.annotation.*;
+import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+/**
+ *
+ * @author josé henrique
+ */
 @Component
 @EnableScheduling
 class RelogioAgenda {
@@ -23,7 +28,7 @@ class RelogioAgenda {
                 UsuarioBanco.selecionar(id);
                 agenda.processar();
             } catch (RuntimeException ex) {
-                org.slf4j.LoggerFactory.getLogger(Agenda.class).error("Falha na agenda da carteira {}. Nova tentativa em um minuto.", id);
+                LoggerFactory.getLogger(Agenda.class).error("Falha na agenda. Nova tentativa em um minuto.");
             } finally {
                 UsuarioBanco.limpar();
             }

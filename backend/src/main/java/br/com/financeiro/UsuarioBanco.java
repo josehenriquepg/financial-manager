@@ -1,16 +1,28 @@
 package br.com.financeiro;
 
 import br.com.financeiro.service.Sessao;
-
 import com.zaxxer.hikari.HikariDataSource;
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.SQLException;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
-import org.springframework.context.annotation.*;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 
+/**
+ *
+ * @author josé henrique
+ */
 @Configuration
 public class UsuarioBanco {
     private static final ThreadLocal<Long> ATUAL = new ThreadLocal<>();
+
+    public static long atual() {
+        var id = ATUAL.get();
+        if (id == null) throw new IllegalStateException("Sessão ausente.");
+        return id;
+    }
 
     public static void selecionar(long id) { ATUAL.set(id); }
     public static void limpar() { ATUAL.remove(); }
@@ -35,6 +47,7 @@ public class UsuarioBanco {
                 } catch(SQLException ex) {conn.close(); throw ex;}
             }
         };
+        ds.addDataSourceProperty("logServerErrorDetail", "false");
         ds.setJdbcUrl(url);
         ds.setUsername(user);
         ds.setPassword(password);
@@ -45,6 +58,7 @@ public class UsuarioBanco {
     @Bean
     ApplicationRunner atualizarUsuarios(Sessao sessao) {
         return args -> {
+            sessao.inicializar(1);
             for (long id : sessao.adicionais()) sessao.inicializar(id);
         };
     }

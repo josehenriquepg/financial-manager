@@ -1,15 +1,27 @@
 package br.com.financeiro.service;
 
 import br.com.financeiro.repository.PlanejamentoRepository;
-
-import java.math.*;
-import java.time.*;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
-import java.util.*;
-import org.springframework.stereotype.Service;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+/**
+ *
+ * @author josé henrique
+ */
 @Service
 public class Planejamento {
     private final PlanejamentoRepository repository;
@@ -95,7 +107,7 @@ public class Planejamento {
         try{
             if(id==null) repository.criar(UUID.randomUUID(),p.kind(),nome,data,alvo,valor);
             else if(p.version()==null || repository.editar(nome,data,alvo,valor,id,p.version(),p.kind())!=1) throw conflito();
-        }catch(org.springframework.dao.DuplicateKeyException ex){
+        }catch(DuplicateKeyException ex){
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Já existe um limite para esta categoria no mês. Edite o existente.");
         }
     }

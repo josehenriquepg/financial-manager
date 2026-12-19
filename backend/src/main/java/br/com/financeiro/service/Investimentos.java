@@ -2,18 +2,33 @@ package br.com.financeiro.service;
 
 import br.com.financeiro.repository.InvestimentosRepository;
 import br.com.financeiro.repository.LedgerRepository;
-
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
-import java.math.*;
-import java.time.*;
-import java.util.*;
+import br.com.financeiro.service.AnaliseMensal.Fluxo;
+import br.com.financeiro.service.AnaliseMensal.Metricas;
+import br.com.financeiro.service.Carteira.Ativo;
+import br.com.financeiro.service.Carteira.Cadastro;
+import br.com.financeiro.service.Carteira.Classe;
+import br.com.financeiro.service.Carteira.Painel;
+import java.math.BigDecimal;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import java.util.stream.IntStream;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import static br.com.financeiro.service.Carteira.*;
-import static br.com.financeiro.service.AnaliseMensal.*;
+import org.springframework.web.server.ResponseStatusException;
 
+import static br.com.financeiro.service.AnaliseMensal.agregar;
+import static br.com.financeiro.service.Carteira.calcular;
+import static br.com.financeiro.service.Carteira.validarMetas;
+
+/**
+ *
+ * @author josé henrique
+ */
 @Service
 public class Investimentos {
     static final String USUARIO = "local";

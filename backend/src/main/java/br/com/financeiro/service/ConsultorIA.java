@@ -1,17 +1,31 @@
 package br.com.financeiro.service;
 
+import br.com.financeiro.service.AnaliseMensal.Ideia;
+import br.com.financeiro.service.AnaliseMensal.Metricas;
+import br.com.financeiro.service.AnaliseMensal.Plano;
+import br.com.financeiro.service.AnaliseMensal.Relatorio;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.URI;
-import java.net.http.*;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.time.Duration;
-import java.util.*;
+import java.util.List;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
-import tools.jackson.databind.*;
-import static br.com.financeiro.service.AnaliseMensal.*;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
-/** Envia somente sinais agregados e recebe textos. Valores e percentuais ficam no servidor local. */
+import static br.com.financeiro.service.AnaliseMensal.AVISO;
+import static br.com.financeiro.service.AnaliseMensal.local;
+
+/** Envia somente sinais agregados e recebe textos. Valores e percentuais ficam no servidor local.
+ *
+ * @author josé henrique
+ */
 @Service
 class ConsultorIA {
     private static final String PROMPT = """
@@ -59,8 +73,8 @@ class ConsultorIA {
     private String cobertura(Metricas m) {
         var meses=m.carteira().mesesCobertos();
         if (meses==null) return "sem histórico suficiente";
-        if (meses.compareTo(java.math.BigDecimal.valueOf(3))<0) return "abaixo de três meses";
-        return meses.compareTo(java.math.BigDecimal.valueOf(6))<0 ? "três a seis meses" : "seis meses ou mais";
+        if (meses.compareTo(BigDecimal.valueOf(3))<0) return "abaixo de três meses";
+        return meses.compareTo(BigDecimal.valueOf(6))<0 ? "três a seis meses" : "seis meses ou mais";
     }
 
     /** Lista explícita de sinais permitidos. Nunca serializa o relatório ou o fluxo completo. */

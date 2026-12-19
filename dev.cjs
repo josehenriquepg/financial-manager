@@ -72,7 +72,12 @@ async function main() {
   if (!home) throw new Error('Configure JAVA21_HOME com o caminho do JDK 21.');
   const bundled = 'C:/Program Files/NetBeans-21/netbeans/java/maven/bin/mvn.cmd';
   const mvn = fs.existsSync(bundled) ? '"' + bundled + '"' : 'mvn.cmd';
-  const run = (cmd,cwd) => execFileSync(cmd,{cwd,shell:true,stdio:'inherit',env:{...env,JAVA_HOME:home}});
+  const client = {...env,HOST:'127.0.0.1',PORT:'3000',BROWSER:'none'};
+  for (const key of Object.keys(client)) {
+    if (/^(APP_ENCRYPTION_KEY|DB_|SPRING_DATASOURCE_|GEMINI_|OPENAI_|BRAPI_|JWT_)|^REACT_APP_.*(SECRET|TOKEN|PASSWORD|API_KEY)/i.test(key)) delete client[key];
+  }
+  const run = (cmd,cwd) => execFileSync(cmd,{cwd,shell:true,stdio:'inherit',
+    env:cwd===frontend ? client : {...env,JAVA_HOME:home}});
   if (!fs.existsSync(path.join(frontend,'node_modules/react-scripts/scripts/start.js')))
     run('npm.cmd ci',frontend);
   run(mvn + ' -q -DskipTests package',backend);
@@ -82,11 +87,6 @@ async function main() {
     await delay(500);
     const response = await fetch('http://127.0.0.1:8080/api/auth/session').catch(()=>null);
     if (response?.ok) {
-      const client = {...env,HOST:'127.0.0.1',PORT:'3000',BROWSER:'none'};
-      delete client.OPENAI_API_KEY;
-      delete client.DB_PASSWORD;
-      delete client.DB_URL;
-      delete client.DB_USER;
       launch(process.execPath,['node_modules/react-scripts/scripts/start.js'],frontend,client);
       return;
     }

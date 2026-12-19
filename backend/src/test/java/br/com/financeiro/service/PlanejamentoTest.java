@@ -2,8 +2,14 @@ package br.com.financeiro.service;
 
 import java.time.YearMonth;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+/**
+ *
+ * @author josé henrique
+ */
 class PlanejamentoTest {
     @Test void incluiPrazoEArredondaParaCima(){
         var mes=YearMonth.of(2026,12);

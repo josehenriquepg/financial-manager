@@ -1,12 +1,28 @@
 package br.com.financeiro.service;
 
-import java.math.*;
-import java.time.*;
+import java.math.BigDecimal;
+import java.math.MathContext;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
-import java.util.*;
-import static java.math.BigDecimal.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.NavigableMap;
+import java.util.Set;
+import java.util.TreeMap;
 
-/** Simulação pura em reais. A taxa anual é uma fração (0.1115) e o percentual do lote é 100, 102 etc. */
+import static java.math.BigDecimal.ONE;
+import static java.math.BigDecimal.TWO;
+import static java.math.BigDecimal.ZERO;
+import static java.math.BigDecimal.valueOf;
+
+/** Simulação pura em reais. A taxa anual é uma fração (0.1115) e o percentual do lote é 100, 102 etc.
+ *
+ * @author josé henrique
+ */
 public final class RendimentoCdi {
     private static final MathContext MC = MathContext.DECIMAL128;
     private static final int[] IOF = {96,93,90,86,83,80,76,73,70,66,63,60,56,53,50,

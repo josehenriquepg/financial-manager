@@ -2,17 +2,34 @@ package br.com.financeiro.service;
 
 import br.com.financeiro.repository.InvestimentosRepository;
 import br.com.financeiro.service.Carteira.Classe;
+import br.com.financeiro.service.CotacaoService.Atualizacao;
+import br.com.financeiro.service.CotacaoService.Preco;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URI;
-import java.net.http.*;
-import java.time.*;
-import java.util.*;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+/**
+ *
+ * @author josé henrique
+ */
 @Service
 class CotacaoServiceImpl implements CotacaoService {
     private final InvestimentosRepository repository;
@@ -66,7 +83,7 @@ class CotacaoServiceImpl implements CotacaoService {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw indisponivel();
-        } catch (java.io.IOException | tools.jackson.core.JacksonException | NumberFormatException e) {
+        } catch (IOException | JacksonException | NumberFormatException e) {
             throw indisponivel();
         }
     }

@@ -1,12 +1,22 @@
 package br.com.financeiro.service;
 
-import static org.junit.jupiter.api.Assertions.*;
-import java.util.*;
+import br.com.financeiro.service.Ledger.Input;
+import br.com.financeiro.service.Ledger.Savings;
 import java.math.BigInteger;
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
-import br.com.financeiro.service.Ledger.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ *
+ * @author josé henrique
+ */
 class LedgerTest {
     private final UUID id = UUID.randomUUID();
 

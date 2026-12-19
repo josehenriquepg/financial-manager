@@ -1,13 +1,22 @@
 package br.com.financeiro.service;
 
-import static org.junit.jupiter.api.Assertions.*;
-import java.math.BigDecimal;
-import java.time.*;
-import java.util.*;
-import org.junit.jupiter.api.Test;
 import br.com.financeiro.service.RendimentoCdi.Aporte;
 import br.com.financeiro.service.SavingsService.Evento;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ *
+ * @author josé henrique
+ */
 class RendimentoCdiTest {
     private static final BigDecimal CDI = new BigDecimal("0.1115");
     private static final BigDecimal CEM = BigDecimal.valueOf(100);

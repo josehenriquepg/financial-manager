@@ -1,16 +1,35 @@
 package br.com.financeiro.controller;
 
+import br.com.financeiro.service.Ledger.Entry;
+import br.com.financeiro.service.Ledger.Input;
+import br.com.financeiro.service.Ledger.Movement;
+import br.com.financeiro.service.Ledger.Summary;
 import br.com.financeiro.service.LedgerService;
+import br.com.financeiro.service.LedgerService.Goal;
+import br.com.financeiro.service.LedgerService.Transfer;
 import br.com.financeiro.service.RendimentoCdi;
 import br.com.financeiro.service.SavingsService;
-
-import org.springframework.web.bind.annotation.*;
-import br.com.financeiro.service.LedgerService.*;
+import java.math.BigDecimal;
+import java.util.Map;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
-import java.util.*;
-import br.com.financeiro.service.Ledger.*;
 import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
+/**
+ *
+ * @author josé henrique
+ */
 @RestController
 @RequestMapping("/api")
 public class LedgerController {
@@ -26,7 +45,7 @@ public class LedgerController {
     }
 
     @GetMapping("/savings/yield")
-    public RendimentoCdi.Fechamento projection(@RequestParam String month, @RequestParam java.math.BigDecimal cdiAnual) {
+    public RendimentoCdi.Fechamento projection(@RequestParam String month, @RequestParam BigDecimal cdiAnual) {
         return service.projection(month, cdiAnual);
     }
 
@@ -77,6 +96,6 @@ public class LedgerController {
     /** Traduz erros de validação para HTTP 400 com mensagem em português. */
     @ExceptionHandler(IllegalArgumentException.class)
     ProblemDetail invalid(IllegalArgumentException error) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, error.getMessage());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Confira os dados da movimentação.");
     }
 }

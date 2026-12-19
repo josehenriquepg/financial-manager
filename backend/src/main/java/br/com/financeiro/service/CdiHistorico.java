@@ -1,17 +1,26 @@
 package br.com.financeiro.service;
 
 import br.com.financeiro.repository.CdiHistoricoRepository;
-
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.URI;
-import java.net.http.*;
-import java.time.*;
-import java.time.format.*;
-import java.util.*;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
+import java.util.Map;
+import java.util.NavigableMap;
+import java.util.TreeMap;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
-/** Consulta somente datas públicas. Valores, percentuais contratados e saldos nunca saem do gerenciador. */
+/** Consulta somente datas públicas. Valores, percentuais contratados e saldos nunca saem do gerenciador.
+ *
+ * @author josé henrique
+ */
 @Service
 class CdiHistorico {
     private static final String SGS = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados?formato=json";
@@ -64,8 +73,8 @@ class CdiHistorico {
                 } catch (InterruptedException ex) {
                     Thread.currentThread().interrupt();
                     return new Serie(taxas, dia);
-                } catch (java.io.IOException | RuntimeException ex) {
-                    LOG.log(System.Logger.Level.WARNING, "Consulta do CDI indisponível: " + ex.getMessage());
+                } catch (IOException | RuntimeException ex) {
+                    LOG.log(System.Logger.Level.WARNING, "Consulta do CDI indisponível.");
                 }
             }
             if (!taxas.containsKey(dia)) return new Serie(taxas, dia);
@@ -75,18 +84,18 @@ class CdiHistorico {
 
     /** Valida a resposta antes de gravar e mantém imutáveis taxas já usadas em fechamentos. */
     private void baixar(LocalDate inicio, LocalDate fim, Map<LocalDate,BigDecimal> taxas)
-            throws java.io.IOException, InterruptedException {
+            throws IOException, InterruptedException {
         var uri = URI.create(SGS + "&dataInicial=" + BR.format(inicio) + "&dataFinal=" + BR.format(fim));
         var request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(12)).GET().build();
         var response = http.send(request, HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() == 404) return;
-        if (response.statusCode() != 200) throw new java.io.IOException("SGS HTTP " + response.statusCode());
+        if (response.statusCode() != 200) throw new IOException("SGS HTTP " + response.statusCode());
         var dados = new TreeMap<LocalDate,BigDecimal>();
         for (var item : json.readValue(response.body(), Cotacao[].class)) {
             var dia = LocalDate.parse(item.data(), BR);
             var taxa = new BigDecimal(item.valor());
             if (dia.isBefore(inicio) || dia.isAfter(fim) || taxa.signum() < 0 || taxa.scale() > 10
-                    || dados.put(dia, taxa) != null) throw new java.io.IOException("Cotação inesperada do SGS");
+                    || dados.put(dia, taxa) != null) throw new IOException("Cotação inesperada do SGS");
         }
         for (var item : dados.entrySet()) {
             repository.guardar(item.getKey(),item.getValue());

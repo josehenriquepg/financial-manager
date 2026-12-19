@@ -1,17 +1,23 @@
 package br.com.financeiro.service;
 
 import br.com.financeiro.repository.ChavesGeminiRepository;
-
 import java.nio.ByteBuffer;
-import java.security.*;
+import java.security.GeneralSecurityException;
+import java.security.SecureRandom;
 import java.util.Arrays;
 import javax.crypto.Cipher;
-import javax.crypto.spec.*;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+/**
+ *
+ * @author josé henrique
+ */
 @Service
 class ChavesGemini {
     private final ChavesGeminiRepository repository;

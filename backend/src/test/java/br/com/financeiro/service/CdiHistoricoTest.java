@@ -1,11 +1,20 @@
 package br.com.financeiro.service;
 
-import java.math.*;
-import java.time.*;
-import java.util.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.NavigableMap;
+import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+/**
+ *
+ * @author josé henrique
+ */
 class CdiHistoricoTest {
     private static final LocalDate DIA = LocalDate.parse("2025-01-02");
     private final RendimentoCdi.Aporte lote = new RendimentoCdi.Aporte(1, new BigDecimal("10000.00"),

@@ -1,10 +1,16 @@
 package br.com.financeiro.service;
 
-import java.time.*;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.*;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
-/** Calendário nacional de referência para operações de renda fixa. */
+/** Calendário nacional de referência para operações de renda fixa.
+ *
+ * @author josé henrique
+ */
 final class CalendarioFinanceiro {
     private CalendarioFinanceiro() {}
 

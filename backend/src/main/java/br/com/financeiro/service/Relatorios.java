@@ -1,14 +1,24 @@
 package br.com.financeiro.service;
 
 import br.com.financeiro.repository.RelatoriosRepository;
-
-import java.time.*;
-import java.util.*;
-import java.security.*;
+import br.com.financeiro.service.AnaliseMensal.Metricas;
+import br.com.financeiro.service.AnaliseMensal.Relatorio;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.Instant;
+import java.time.YearMonth;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
-import static br.com.financeiro.service.AnaliseMensal.*;
 
+import static br.com.financeiro.service.AnaliseMensal.local;
+
+/**
+ *
+ * @author josé henrique
+ */
 @Service
 public class Relatorios {
     public enum Origem { LOCAL, IA }

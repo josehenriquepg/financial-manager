@@ -1,72 +1,164 @@
 package br.com.financeiro.repository;
 
+import br.com.financeiro.repository.Modelos.RegistroLedger;
 import br.com.financeiro.service.Ledger.Entry;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.util.*;
-import org.springframework.jdbc.core.RowMapper;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
-@FunctionalInterface
-public interface LedgerRepository extends RepositorioJdbc {
-    RowMapper<Entry> ROW = (rs, index) -> new Entry(
-        rs.getObject("id", UUID.class), rs.getObject("entry_date", LocalDate.class),
-        rs.getString("category"), rs.getString("description"), rs.getLong("cents"), rs.getLong("version"),rs.getLong("account_id"),rs.getBoolean("managed"));
+/**
+ *
+ * @author josé henrique
+ */
+public interface LedgerRepository extends JpaRepository<RegistroLedger, UUID>, Apoio {
 
-    public record Total(String categoria, java.math.BigInteger valor) {}
+    public record Total(String categoria, BigInteger valor) {}
+
+    @Query(value = """
+            SELECT category, sum(cents) AS total
+            FROM ledger_entry
+            WHERE entry_date <= :date
+            GROUP BY category
+            UNION ALL
+            SELECT 'Rendimentos', coalesce(sum(gross_cents-iof_cents-ir_cents), 0)
+            FROM savings_movement
+            WHERE movement_date <= :date
+            UNION ALL
+            SELECT 'Rendimentos', coalesce(sum(cents), 0)
+            FROM bank_change
+            WHERE movement_date <= :date
+            """, nativeQuery = true)
+    List<Object[]> totaisAteDados(@Param("date") LocalDate date);
 
     default List<Total> totaisAte(LocalDate date) {
-        return acesso().db().sql("""
-            SELECT category, sum(cents) AS total FROM ledger_entry
-            WHERE entry_date <= ? GROUP BY category
-            UNION ALL SELECT 'Rendimentos', coalesce(sum(gross_cents-iof_cents-ir_cents),0)
-            FROM savings_movement WHERE movement_date <= ?
-            UNION ALL SELECT 'Rendimentos', coalesce(sum(cents),0) FROM bank_change WHERE movement_date <= ?
-            """).params(date,date,date).query((rs, i) -> new Total(
-                rs.getString("category"), rs.getBigDecimal("total").toBigIntegerExact())).list();
+        return totaisAteDados(date).stream().map(r -> new Total(
+                        (String) r[0],
+                        ((BigDecimal) r[1]).toBigIntegerExact())).toList();
     }
 
-    /** Soma conciliações e aberturas. Transferências entre contas se anulam. */
-    default java.math.BigInteger ajustes(YearMonth inicio,YearMonth mes) {
-        return acesso().db().sql("SELECT coalesce(sum(cents),0) FROM bank_change WHERE movement_date BETWEEN ? AND ?")
-            .params(inicio.atDay(1),mes.atEndOfMonth()).query(java.math.BigDecimal.class).single().toBigIntegerExact();
+    @Query(value = """
+            SELECT coalesce(sum(cents), 0)
+            FROM bank_change
+            WHERE movement_date BETWEEN :inicio AND :fim
+            """, nativeQuery = true)
+    BigDecimal ajustesDados(
+            @Param("inicio") LocalDate inicio,
+            @Param("fim") LocalDate fim);
+
+    default BigInteger ajustes(YearMonth inicio,YearMonth mes) {
+        return ajustesDados(inicio.atDay(1), mes.atEndOfMonth()).toBigIntegerExact();
     }
 
-    /** Busca os lançamentos do período, começando pelos mais recentes. */
-    default List<Entry> list(YearMonth month) { return list(month,month); }
+    default List<Entry> list(YearMonth month) {
+        return list(month, month);
+    }
 
-    /** Inclui todas as competências entre os extremos do intervalo. */
-    default List<Entry> list(YearMonth inicio,YearMonth month) {
-        return acesso().db().sql("""
-            SELECT * FROM ledger_entry WHERE entry_date BETWEEN ? AND ?
+    @Query(value = """
+            SELECT id, entry_date, category, description, cents, version, account_id, managed
+            FROM ledger_entry
+            WHERE entry_date BETWEEN :inicio AND :fim
             ORDER BY entry_date DESC, created_at DESC, id
-            """).params(inicio.atDay(1), month.atEndOfMonth()).query(ROW).list();
+            """, nativeQuery = true)
+    List<Object[]> listDados(
+            @Param("inicio") LocalDate inicio,
+            @Param("fim") LocalDate fim);
+
+    default List<Entry> list(YearMonth inicio,YearMonth month) {
+        return listDados(inicio.atDay(1), month.atEndOfMonth()).stream().map(r -> new Entry(
+                        (UUID) r[0],
+                        data(r[1]),
+                        (String) r[2],
+                        cifra().ler("ledger_entry.description", (String) r[3]),
+                        ((Number) r[4]).longValue(),
+                        ((Number) r[5]).longValue(),
+                        ((Number) r[6]).longValue(),
+                        (Boolean) r[7])).toList();
     }
 
-    /** Localiza um lançamento pelo identificador, sem alterar os dados. */
+    @Query(value = """
+            SELECT id, entry_date, category, description, cents, version, account_id, managed
+            FROM ledger_entry
+            WHERE id = :id
+            """, nativeQuery = true)
+    List<Object[]> findDados(@Param("id") UUID id);
+
     default Optional<Entry> find(UUID id) {
-        return acesso().db().sql("SELECT * FROM ledger_entry WHERE id = ?").param(id).query(ROW).optional();
+        return findDados(id).stream().findFirst().map(r -> new Entry(
+                        (UUID) r[0],
+                        data(r[1]),
+                        (String) r[2],
+                        cifra().ler("ledger_entry.description", (String) r[3]),
+                        ((Number) r[4]).longValue(),
+                        ((Number) r[5]).longValue(),
+                        ((Number) r[6]).longValue(),
+                        (Boolean) r[7]));
     }
 
-    /** Grava o lançamento e devolve a versão inicial atribuída pelo banco. */
+    @Transactional
+    @Modifying
+    @Query(value = """
+            INSERT INTO ledger_entry(entry_date, category, description, cents, account_id, id, managed)
+            VALUES (:data, :categoria, :descricao, :valor, :conta, :id, :gerenciado)
+            """, nativeQuery = true)
+    int inserir(
+            @Param("data") LocalDate data,
+            @Param("categoria") String categoria,
+            @Param("descricao") String descricao,
+            @Param("valor") long valor,
+            @Param("conta") long conta,
+            @Param("id") UUID id,
+            @Param("gerenciado") boolean gerenciado);
+
+    @Transactional
     default Entry insert(Entry item) {
-        return acesso().db().sql("""
-            INSERT INTO ledger_entry(id, entry_date, category, description, cents,account_id,managed)
-            VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING *
-            """).params(item.id(), item.date(), item.category(), item.description(), item.cents(),item.accountId(),item.managed())
-            .query(ROW).single();
+        inserir(item.date(), item.category(), cifra().gravar("ledger_entry.description", item.description()),
+                item.cents(), item.accountId(), item.id(), item.managed());
+        return find(item.id()).orElseThrow();
     }
 
-    /** Atualiza somente a versão consultada e devolve a nova versão se houver sucesso. */
+    @Transactional
+    @Modifying
+    @Query(value = """
+            UPDATE ledger_entry
+            SET entry_date = :data, category = :categoria, description = :descricao, cents = :valor, account_id = :conta,
+                version = version + 1
+            WHERE id = :id AND version = :versao AND NOT managed
+            """, nativeQuery = true)
+    int atualizar(
+            @Param("data") LocalDate data,
+            @Param("categoria") String categoria,
+            @Param("descricao") String descricao,
+            @Param("valor") long valor,
+            @Param("conta") long conta,
+            @Param("id") UUID id,
+            @Param("versao") long versao);
+
+    @Transactional
     default Optional<Entry> update(Entry item) {
-        return acesso().db().sql("""
-            UPDATE ledger_entry SET entry_date=?, category=?, description=?, cents=?, account_id=?, version=version+1
-            WHERE id=? AND version=? AND NOT managed RETURNING *
-            """).params(item.date(), item.category(), item.description(), item.cents(), item.accountId(),item.id(), item.version())
-            .query(ROW).optional();
+        return atualizar(item.date(), item.category(), cifra().gravar("ledger_entry.description", item.description()),
+                item.cents(), item.accountId(), item.id(), item.version()) == 1 ? find(item.id()) : Optional.empty();
     }
 
-    /** Exclui somente se o identificador e a versão ainda coincidirem. */
+    @Transactional
+    @Modifying
+    @Query(value = """
+            DELETE FROM ledger_entry
+            WHERE id = :id AND version = :version AND NOT managed
+            """, nativeQuery = true)
+    int deleteDados(
+            @Param("id") UUID id,
+            @Param("version") long version);
+
     default boolean delete(UUID id, long version) {
-        return acesso().db().sql("DELETE FROM ledger_entry WHERE id=? AND version=? AND NOT managed").params(id, version).update() == 1;
+        return deleteDados(id, version) == 1;
     }
 }

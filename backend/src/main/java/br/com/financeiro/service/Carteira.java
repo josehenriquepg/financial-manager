@@ -1,13 +1,22 @@
 package br.com.financeiro.service;
 
-import java.math.*;
-import java.util.*;
-import static java.math.BigDecimal.*;
-import static java.math.RoundingMode.HALF_UP;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static java.math.BigDecimal.ZERO;
+import static java.math.BigDecimal.valueOf;
 import static java.math.RoundingMode.CEILING;
 import static java.math.RoundingMode.DOWN;
+import static java.math.RoundingMode.HALF_UP;
 
-/** Valores monetários em reais. Os percentuais usam a escala de 0 a 100. */
+/** Valores monetários em reais. Os percentuais usam a escala de 0 a 100.
+ *
+ * @author josé henrique
+ */
 public final class Carteira {
     private Carteira() {}
 

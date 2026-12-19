@@ -1,15 +1,32 @@
 package br.com.financeiro.controller;
 
+import br.com.financeiro.service.Carteira.Cadastro;
+import br.com.financeiro.service.Carteira.Classe;
+import br.com.financeiro.service.Carteira.Painel;
 import br.com.financeiro.service.Investimentos;
 import br.com.financeiro.service.Ledger;
 import br.com.financeiro.service.Relatorios;
-
 import java.math.BigDecimal;
-import java.util.*;
-import org.springframework.http.*;
-import org.springframework.web.bind.annotation.*;
-import static br.com.financeiro.service.Carteira.*;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
+/**
+ *
+ * @author josé henrique
+ */
 @RestController
 @RequestMapping("/api")
 public class PatrimonioController {
@@ -66,11 +83,11 @@ public class PatrimonioController {
 
     @ExceptionHandler(IllegalArgumentException.class)
     ProblemDetail invalido(IllegalArgumentException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,ex.getMessage());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,"Confira os dados da carteira ou do relatório.");
     }
 
     @ExceptionHandler(IllegalStateException.class)
     ProblemDetail indisponivel(IllegalStateException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,ex.getMessage());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,"Serviço indisponível. Confira a configuração e tente novamente.");
     }
 }

@@ -1,12 +1,22 @@
 package br.com.financeiro.controller;
 
 import br.com.financeiro.service.Sessao;
-
-import org.springframework.web.bind.annotation.*;
-import br.com.financeiro.service.Sessao.*;
+import br.com.financeiro.service.Sessao.Estado;
+import br.com.financeiro.service.Sessao.Pedido;
+import br.com.financeiro.service.Sessao.Usuario;
+import java.util.List;
 import org.springframework.http.HttpStatus;
-import java.util.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
+/**
+ *
+ * @author josé henrique
+ */
 @RestController
 @RequestMapping("/api/auth")
 public class SessaoController {

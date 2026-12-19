@@ -1,12 +1,21 @@
 package br.com.financeiro.service;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
 import java.util.regex.Pattern;
 
+/**
+ *
+ * @author josé henrique
+ */
 public final class Ledger {
     private Ledger() {}
 
@@ -86,6 +95,8 @@ public final class Ledger {
         }
         /** Valida os campos recebidos e monta o lançamento com a versão esperada pelo cliente. */
         Entry validate(UUID id, long version) {
+            if (version < 0 || (accountId != null && accountId < 0))
+                throw new IllegalArgumentException("Conta ou versão inválida.");
             String text = description == null ? "" : description.strip();
             if (text.isBlank() || text.length() > 120 || text.contains("\0"))
                 throw new IllegalArgumentException("Informe uma descrição de 1 a 120 caracteres.");
@@ -108,13 +119,14 @@ public final class Ledger {
 
     /** Converte reais para centavos exatos. Aceita 1.234,56 ou 1234.56, sem arredondamento. */
     static long parseAmount(String raw) {
+        if (raw == null || raw.length() > 128) throw new IllegalArgumentException("Valor inválido.");
         String text = raw.strip();
         if (text.length() > 64 || !AMOUNT.matcher(text).matches())
             throw new IllegalArgumentException("Valor inválido. Exemplo válido em reais: 1.250,90.");
         if (text.contains(",") || text.matches(".*[.][0-9]{3}"))
             text = text.replace(".", "").replace(',', '.');
         try {
-            return new java.math.BigDecimal(text).movePointRight(2).longValueExact();
+            return new BigDecimal(text).movePointRight(2).longValueExact();
         } catch (ArithmeticException ex) {
             throw new IllegalArgumentException("Valor muito alto.");
         }

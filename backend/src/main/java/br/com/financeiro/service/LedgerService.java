@@ -1,14 +1,22 @@
 package br.com.financeiro.service;
 
 import br.com.financeiro.repository.LedgerRepository;
-
-import br.com.financeiro.service.Ledger.*;
+import br.com.financeiro.service.Ledger.Entry;
+import br.com.financeiro.service.Ledger.Input;
+import br.com.financeiro.service.Ledger.Movement;
+import br.com.financeiro.service.Ledger.Summary;
+import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.util.Map;
 import java.util.UUID;
-import org.springframework.http.*;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+/**
+ *
+ * @author josé henrique
+ */
 @Service
 public class LedgerService {
     private final LedgerRepository repository;
@@ -21,7 +29,7 @@ public class LedgerService {
         this.repository = repository;
     }
 
-    public record Transfer(String type, String value, java.math.BigDecimal percentualCdi,Long accountId) {}
+    public record Transfer(String type, String value, BigDecimal percentualCdi,Long accountId) {}
 
     /** Retorna o rendimento pelo CDI diário do BCB, com a primeira data faltante se houver. */
     public SavingsService.PosicaoReal history(String month) {
@@ -29,7 +37,7 @@ public class LedgerService {
     }
 
     /** Simula o fechamento com uma taxa anual em fração, sem alterar o saldo registrado. */
-    public RendimentoCdi.Fechamento projection(String month, java.math.BigDecimal cdiAnual) {
+    public RendimentoCdi.Fechamento projection(String month, BigDecimal cdiAnual) {
         return savings.projection(Ledger.month(month), cdiAnual);
     }
     public record Goal(String value) {}

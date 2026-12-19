@@ -3,8 +3,16 @@ package br.com.financeiro.service;
 import java.time.LocalDate;
 import javax.crypto.Cipher;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+/**
+ *
+ * @author josé henrique
+ */
 class OperacoesTest {
     @Test void ancoraMensalEAnual(){
         var inicio=LocalDate.of(2028,1,31);

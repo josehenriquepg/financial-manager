@@ -1,9 +1,13 @@
 package br.com.financeiro.service;
 
 import br.com.financeiro.repository.MinhaContaRepository;
-
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.stereotype.Service;
 
+/**
+ *
+ * @author josé henrique
+ */
 @Service
 public class MinhaConta {
     private final ChavesGemini chaves;
@@ -16,7 +20,7 @@ public class MinhaConta {
         this.sessao = sessao;
     }
     public record Perfil(String nome){}
-    public record Credencial(String chave){
+    public record Credencial(@JsonProperty(access = JsonProperty.Access.WRITE_ONLY) String chave){
         @Override public String toString(){return "Credencial protegida";}
     }
     public record Estado(boolean configurada){}

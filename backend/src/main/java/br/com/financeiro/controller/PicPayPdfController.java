@@ -1,12 +1,18 @@
 package br.com.financeiro.controller;
 
 import br.com.financeiro.service.PicPayPdf;
-
-import org.springframework.web.bind.annotation.*;
-import br.com.financeiro.service.PicPayPdf.*;
+import br.com.financeiro.service.PicPayPdf.Movimento;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
-import java.util.*;
+import java.util.List;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
+/**
+ *
+ * @author josé henrique
+ */
 @RestController
 @RequestMapping("/api/statements")
 public class PicPayPdfController {
@@ -17,7 +23,7 @@ public class PicPayPdfController {
     }
 
     @PostMapping(value="/picpay",consumes="application/pdf")
-    public List<Movimento> ler(jakarta.servlet.http.HttpServletRequest request) throws IOException {
+    public List<Movimento> ler(HttpServletRequest request) throws IOException {
         return service.ler(request.getInputStream());
     }
 }

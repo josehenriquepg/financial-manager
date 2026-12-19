@@ -1,11 +1,16 @@
 package br.com.financeiro.service;
 
 import br.com.financeiro.UsuarioBanco;
-
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+/**
+ *
+ * @author josé henrique
+ */
 class BancoTest {
     @Test void datasFechamento(){
         assertEquals(LocalDate.parse("2027-01-05"),Cartoes.vencimento(LocalDate.parse("2026-12-19"),20,5));

@@ -2,14 +2,26 @@ package br.com.financeiro.service;
 
 import br.com.financeiro.repository.CartoesRepository;
 import br.com.financeiro.repository.LedgerRepository;
-
-import java.time.*;
-import java.util.*;
 import java.math.BigInteger;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
-import static br.com.financeiro.service.Contas.*;
 
+import static br.com.financeiro.service.Contas.cor;
+import static br.com.financeiro.service.Contas.exigir;
+import static br.com.financeiro.service.Contas.hoje;
+import static br.com.financeiro.service.Contas.texto;
+import static br.com.financeiro.service.Contas.valor;
+
+/**
+ *
+ * @author josé henrique
+ */
 @Service
 public class Cartoes {
     private final CartoesRepository repository;
@@ -24,7 +36,11 @@ public class Cartoes {
     public record Compra(String description,String category,LocalDate date,String value,int parts,boolean recurring){}
     public record Pagamento(long accountId,String month,String value){}
     public record Destino(long accountId){}
-    public record Cartao(long id,String name,String color,long limit,int closing,int due){}
+    public record Cartao(long id,String name,String color,long limit,int closing,int due){
+        public Cartao {
+            name = name.replaceAll("(?<![0-9])(?:[0-9][ -]?){4,15}([0-9]{4})(?![0-9])","•••• $1");
+        }
+    }
     public record Item(long id,long chargeId,String description,String category,LocalDate date,LocalDate due,
                 int number,int parts,long cents,long paid,boolean refunded,boolean recurring,boolean active) {
         long aberto(){return refunded?0:cents-paid;}
@@ -79,7 +95,7 @@ public class Cartoes {
     }
 
     /** Projeta doze competências e mantém as faturas vencidas visíveis. */
-    @Transactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     public List<Painel> listar(String month) {
         var mes=Ledger.month(month);
         return cartoes().stream().map(c->{

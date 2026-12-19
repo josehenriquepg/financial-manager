@@ -1,72 +1,130 @@
 package br.com.financeiro.repository;
 
-import br.com.financeiro.UsuarioBanco;
+import br.com.financeiro.repository.Modelos.UsuarioPersistido;
+import br.com.financeiro.service.Sessao.Credencial;
+import br.com.financeiro.service.Sessao.Usuario;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
-import br.com.financeiro.service.Sessao.*;
-import java.util.*;
-import java.sql.*;
-import org.springframework.jdbc.core.*;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+/**
+ *
+ * @author josé henrique
+ */
+public interface SessaoRepository extends JpaRepository<UsuarioPersistido, Long> {
 
-@FunctionalInterface
-public interface SessaoRepository extends RepositorioJdbc {
+    @Query(value = """
+            SELECT id
+            FROM public.finance_user
+            WHERE id > 1
+            """, nativeQuery = true)
+    List<Long> adicionais();
 
-    default List<Long> adicionais() {
-        return acesso().db().sql("SELECT id FROM public.finance_user WHERE id>1").query(Long.class).list();
-    }
+    @Query(value = """
+            SELECT id
+            FROM public.finance_user
+            WHERE octet_length(senha)=32 FOR UPDATE
+            """, nativeQuery = true)
+    List<Long> legadas();
 
-    default void preparar(long id) {
-        acesso().jdbc().execute((ConnectionCallback<Void>) conn -> {
-            preparar(conn,id);
-            return null;
-        });
-    }
+    @Query(value = """
+            SELECT senha
+            FROM public.finance_user
+            WHERE id = :id
+            """, nativeQuery = true)
+    byte[] legado(@Param("id") long id);
 
-    /** Cria ou atualiza as tabelas financeiras de um usuário adicional dentro da transação. */
-    private static void preparar(Connection conn,long id) throws SQLException {
-        if(id==1) return;
-        var nome=UsuarioBanco.schema(id);
-        try(var st=conn.createStatement()) {
-            st.execute("CREATE SCHEMA IF NOT EXISTS "+nome);
-            st.execute("SET LOCAL search_path TO "+nome);
-            new ResourceDatabasePopulator(new ClassPathResource("schema.sql")).populate(conn);
-        }
-    }
+    @Transactional
+    @Modifying
+    @Query(value = """
+            UPDATE public.finance_user
+            SET senha = :hash
+            WHERE id = :id
+            """, nativeQuery = true)
+    void atualizarHash(
+            @Param("id") long id,
+            @Param("hash") byte[] hash);
 
-    default boolean primeiro() {
-        return acesso().db().sql("SELECT EXISTS(SELECT 1 FROM public.finance_user WHERE id=1 AND senha IS NULL)").query(Boolean.class).single();
-    }
+    @Query(value = """
+            SELECT EXISTS(SELECT 1
+            FROM public.finance_user
+            WHERE id = 1 AND senha IS NULL)
+            """, nativeQuery = true)
+    boolean primeiro();
 
-    default int bloquearUsuarios() {
-        return acesso().db().sql("LOCK TABLE public.finance_user IN EXCLUSIVE MODE").update();
-    }
+    @Transactional
+    @Modifying
+    @Query(value = """
+            LOCK TABLE public.finance_user IN EXCLUSIVE MODE
+            """, nativeQuery = true)
+    int bloquearUsuarios();
 
-    default long proximoId() {
-        return acesso().db().sql("SELECT coalesce(max(id),0)+1 FROM public.finance_user").query(Long.class).single();
-    }
+    @Query(value = """
+            SELECT coalesce(max(id), 0)+1
+            FROM public.finance_user
+            """, nativeQuery = true)
+    long proximoId();
 
-    default long contarEmail(String email) {
-        return acesso().db().sql("SELECT count(*) FROM public.finance_user WHERE email=?").params(email).query(Long.class).single();
-    }
+    @Query(value = """
+            SELECT count(*)
+            FROM public.finance_user
+            WHERE email = :email
+            """, nativeQuery = true)
+    long contarEmail(@Param("email") String email);
 
-    default int ativar(String nome, String email, byte[] salt, byte[] hash) {
-        return acesso().db().sql("UPDATE public.finance_user SET nome=?,email=?,salt=?,senha=? WHERE id=1 AND senha IS NULL")
-                .params(nome, email, salt, hash).update();
-    }
+    @Transactional
+    @Modifying
+    @Query(value = """
+            UPDATE public.finance_user
+            SET nome = :nome, email = :email, salt = :salt, senha = :hash
+            WHERE id = 1 AND senha IS NULL
+            """, nativeQuery = true)
+    int ativar(
+            @Param("nome") String nome,
+            @Param("email") String email,
+            @Param("salt") byte[] salt,
+            @Param("hash") byte[] hash);
 
-    default int cadastrar(long id, String nome, String email, byte[] salt, byte[] hash) {
-        return acesso().db().sql("INSERT INTO public.finance_user(id,nome,email,salt,senha) VALUES (?,?,?,?,?)")
-                .params(id, nome, email, salt, hash).update();
-    }
+    @Transactional
+    @Modifying
+    @Query(value = """
+            INSERT INTO public.finance_user(id, nome, email, salt, senha)
+            VALUES (:id, :nome, :email, :salt, :hash)
+            """, nativeQuery = true)
+    int cadastrar(
+            @Param("id") long id,
+            @Param("nome") String nome,
+            @Param("email") String email,
+            @Param("salt") byte[] salt,
+            @Param("hash") byte[] hash);
+
+    @Query(value = """
+            SELECT id, nome, salt, senha
+            FROM public.finance_user
+            WHERE email = :e
+            """, nativeQuery = true)
+    List<Object[]> credencialDados(@Param("e") String e);
 
     default Optional<Credencial> credencial(String e) {
-        return acesso().db().sql("SELECT * FROM public.finance_user WHERE email=?").params(e).query((rs,i)->new Credencial(new Usuario(rs.getLong("id"),rs.getString("nome"),e),
-                rs.getBytes("salt"),rs.getBytes("senha"))).optional();
+        return credencialDados(e).stream().findFirst().map(r -> new Credencial(
+                new Usuario(((Number) r[0]).longValue(), (String) r[1], e), (byte[]) r[2], (byte[]) r[3]));
     }
 
+    @Query(value = """
+            SELECT id, nome, email
+            FROM public.finance_user
+            ORDER BY id
+            """, nativeQuery = true)
+    List<Object[]> usuariosDados();
+
     default List<Usuario> usuarios() {
-        return acesso().db().sql("SELECT id,nome,email FROM public.finance_user ORDER BY id")
-            .query((rs,i)->new Usuario(rs.getLong(1),rs.getString(2),rs.getString(3))).list();
+        return usuariosDados().stream().map(r -> new Usuario(
+                        ((Number) r[0]).longValue(),
+                        (String) r[1],
+                        (String) r[2])).toList();
     }
 }

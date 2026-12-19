@@ -2,17 +2,29 @@ package br.com.financeiro.service;
 
 import br.com.financeiro.repository.LedgerRepository;
 import br.com.financeiro.repository.SavingsRepository;
-
-import br.com.financeiro.service.Ledger.*;
-import java.math.BigInteger;
+import br.com.financeiro.service.Ledger.Movement;
+import br.com.financeiro.service.Ledger.Savings;
+import br.com.financeiro.service.Ledger.Summary;
+import br.com.financeiro.service.RendimentoCdi.Aporte;
+import br.com.financeiro.service.RendimentoCdi.Fechamento;
+import br.com.financeiro.service.RendimentoCdi.Posicao;
 import java.math.BigDecimal;
-import java.util.*;
-import br.com.financeiro.service.RendimentoCdi.*;
-import java.time.*;
+import java.math.BigInteger;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ *
+ * @author josé henrique
+ */
 @Service
 public class SavingsService {
     private final CdiHistorico cdi;

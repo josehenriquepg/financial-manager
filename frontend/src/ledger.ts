@@ -65,7 +65,7 @@ export async function api<T>(path: string, options: RequestInit): Promise<T> {
   const headers = new Headers(options.headers);
   headers.set('X-Finance-App','1');
   if(currentUser) headers.set('X-Finance-User',currentUser);
-  const response = await fetch('/api' + path, {...options,headers});
+  const response = await fetch('/api' + path, {...options,headers,credentials:'same-origin',redirect:'error',cache:'no-store'});
   if(response.status===401 && path!=='/auth/login') window.dispatchEvent(new Event('finance:expired'));
   if (!response.ok) {
     const problem = await response.json().catch(() => ({}));

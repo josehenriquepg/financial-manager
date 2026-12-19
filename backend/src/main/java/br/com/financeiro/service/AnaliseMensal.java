@@ -1,11 +1,26 @@
 package br.com.financeiro.service;
 
-import java.math.*;
-import java.util.*;
-import static java.math.BigDecimal.*;
+import java.math.BigDecimal;
+import java.time.YearMonth;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
+
+import static java.math.BigDecimal.ZERO;
+import static java.math.BigDecimal.valueOf;
 import static java.math.RoundingMode.HALF_UP;
 
 // Agregações puras. Descrições são usadas só para identificar repetições dentro desta rotina.
+
+/**
+ *
+ * @author josé henrique
+ */
 public final class AnaliseMensal {
     private AnaliseMensal() {}
 
@@ -92,8 +107,8 @@ public final class AnaliseMensal {
                     base.signum() == 0 ? ZERO : delta.max(ZERO).divide(valueOf(anual ? 12 : 1), 2, HALF_UP));
         }).toList();
         var contagem = new HashMap<String, Integer>();
-        var periodos = anual ? atual.rows().stream().collect(java.util.stream.Collectors.groupingBy(
-                e -> java.time.YearMonth.from(e.date()))).values() : anteriores;
+        var periodos = anual ? atual.rows().stream().collect(Collectors.groupingBy(
+                e -> YearMonth.from(e.date()))).values() : anteriores;
         for (var mes : periodos) {
             mes.stream().map(AnaliseMensal::chave).distinct()
                     .forEach(k -> contagem.merge(k, 1, Integer::sum));

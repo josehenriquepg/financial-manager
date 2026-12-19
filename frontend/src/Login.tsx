@@ -72,7 +72,7 @@ export default function Login(){
       </form>}
       {error && <p role="alert">{error}</p>}
       {!session && !error && <p>Conectando…</p>}
-      <small><FiLock/> Acesso local · Sessão de 30 minutos de inatividade</small>
+      <small><FiLock/> Acesso local · Sessão de 15 minutos de inatividade</small>
     </section>
   </div>;
 }

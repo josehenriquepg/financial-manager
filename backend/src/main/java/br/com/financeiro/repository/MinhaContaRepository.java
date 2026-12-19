@@ -1,9 +1,26 @@
 package br.com.financeiro.repository;
 
-@FunctionalInterface
-public interface MinhaContaRepository extends RepositorioJdbc {
+import br.com.financeiro.repository.Modelos.UsuarioPersistido;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
-    default int alterarNome(String nome, long id) {
-        return acesso().db().sql("UPDATE public.finance_user SET nome=? WHERE id=?").params(nome, id).update();
-    }
+/**
+ *
+ * @author josé henrique
+ */
+public interface MinhaContaRepository extends JpaRepository<UsuarioPersistido, Long> {
+
+    @Transactional
+    @Modifying
+    @Query(value = """
+            UPDATE public.finance_user
+            SET nome = :nome
+            WHERE id = :id
+            """, nativeQuery = true)
+    int alterarNome(
+            @Param("nome") String nome,
+            @Param("id") long id);
 }

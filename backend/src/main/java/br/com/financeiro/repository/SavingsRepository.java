@@ -1,55 +1,116 @@
 package br.com.financeiro.repository;
 
-import java.time.*;
-import java.util.*;
-import br.com.financeiro.service.Ledger.*;
-import br.com.financeiro.service.SavingsService.*;
+import br.com.financeiro.repository.Modelos.RegistroSavings;
+import br.com.financeiro.service.Ledger.Movement;
+import br.com.financeiro.service.SavingsService.Evento;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
-@FunctionalInterface
-public interface SavingsRepository extends RepositorioJdbc {
+/**
+ *
+ * @author josé henrique
+ */
+public interface SavingsRepository extends JpaRepository<RegistroSavings, Long>, Apoio {
 
-    default BigDecimal acumulado(LocalDate data) {
-        return acesso().db().sql("SELECT coalesce(sum(cents),0) FROM savings_movement WHERE movement_date <= ?")
-            .params(data).query(java.math.BigDecimal.class).single();
-    }
+    @Query(value = """
+            SELECT coalesce(sum(cents), 0)
+            FROM savings_movement
+            WHERE movement_date <= :data
+            """, nativeQuery = true)
+    BigDecimal acumulado(@Param("data") LocalDate data);
 
-    default Optional<Long> meta() {
-        return acesso().db().sql("SELECT cents FROM savings_goal").query(Long.class).optional();
-    }
+    @Query(value = """
+            SELECT cents
+            FROM savings_goal
+            """, nativeQuery = true)
+    Optional<Long> meta();
+
+    @Query(value = """
+            SELECT id, movement_date, cents, gross_cents, iof_cents, ir_cents
+            FROM savings_movement
+            WHERE movement_date BETWEEN :inicio AND :fim
+            ORDER BY movement_date DESC, id DESC
+            """, nativeQuery = true)
+    List<Object[]> movimentosDados(
+            @Param("inicio") LocalDate inicio,
+            @Param("fim") LocalDate fim);
 
     default List<Movement> movimentos(LocalDate inicio, LocalDate fim) {
-        return acesso().db().sql("""
-            SELECT id, movement_date, cents, gross_cents, iof_cents, ir_cents FROM savings_movement
-            WHERE movement_date BETWEEN ? AND ? ORDER BY movement_date DESC, id DESC
-            """).params(inicio, fim).query((rs, i) -> new Movement(rs.getLong(1), rs.getObject(2, LocalDate.class), rs.getLong(3),
-                rs.getLong(4), rs.getLong(5), rs.getLong(6))).list();
+        return movimentosDados(inicio, fim).stream().map(r -> new Movement(
+                        ((Number) r[0]).longValue(),
+                        data(r[1]),
+                        ((Number) r[2]).longValue(),
+                        ((Number) r[3]).longValue(),
+                        ((Number) r[4]).longValue(),
+                        ((Number) r[5]).longValue())).toList();
     }
 
-    default int bloquear() {
-        return acesso().db().sql("LOCK TABLE ledger_entry, savings_movement IN SHARE ROW EXCLUSIVE MODE").update();
-    }
+    @Transactional
+    @Modifying
+    @Query(value = """
+            LOCK TABLE ledger_entry, savings_movement IN SHARE ROW EXCLUSIVE MODE
+            """, nativeQuery = true)
+    int bloquear();
 
+    @Transactional
+    @Modifying
+    @Query(value = """
+            INSERT INTO savings_movement(movement_date, cents, cdi_percent, gross_cents, iof_cents, ir_cents,
+                account_id)
+            VALUES (:dia, :valor, :percentual, :bruto, :iof, :ir, :conta)
+            """, nativeQuery = true)
+    int registrarDados(
+            @Param("dia") LocalDate dia,
+            @Param("valor") long valor,
+            @Param("percentual") BigDecimal percentual,
+            @Param("bruto") long bruto,
+            @Param("iof") long iof,
+            @Param("ir") long ir,
+            @Param("conta") long conta);
+
+    @Query(value = """
+            SELECT currval(pg_get_serial_sequence('savings_movement', 'id'))
+            """, nativeQuery = true)
+    long registrarId();
+
+    @Transactional
     default long registrar(LocalDate dia, long valor, BigDecimal percentual, long bruto, long iof, long ir, long conta) {
-        return acesso().db().sql("""
-            INSERT INTO savings_movement(movement_date, cents, cdi_percent, gross_cents, iof_cents, ir_cents, account_id)
-            VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id
-            """)
-            .params(dia, valor, percentual, bruto, iof, ir, conta).query(Long.class).single();
+        registrarDados(dia, valor, percentual, bruto, iof, ir, conta);
+        return registrarId();
     }
 
-    default int definirMeta(long valor) {
-        return acesso().db().sql("""
-            INSERT INTO savings_goal(cents) VALUES (?)
-            ON CONFLICT (singleton) DO UPDATE SET cents = excluded.cents
-            """).params(valor).update();
-    }
+    @Transactional
+    @Modifying
+    @Query(value = """
+            INSERT INTO savings_goal(cents)
+            VALUES (:valor)
+            ON CONFLICT (singleton) DO UPDATE
+            SET cents = excluded.cents
+            """, nativeQuery = true)
+    int definirMeta(@Param("valor") long valor);
+
+    @Query(value = """
+            SELECT id, movement_date, cents, cdi_percent, gross_cents, gross_cents-iof_cents-ir_cents
+            FROM savings_movement
+            WHERE movement_date <= :limite
+            ORDER BY movement_date, id
+            """, nativeQuery = true)
+    List<Object[]> eventosDados(@Param("limite") LocalDate limite);
 
     default List<Evento> eventos(LocalDate limite) {
-        return acesso().db().sql("""
-            SELECT id, movement_date, cents, cdi_percent, gross_cents, gross_cents-iof_cents-ir_cents FROM savings_movement
-            WHERE movement_date <= ? ORDER BY movement_date, id
-            """).params(limite).query((rs, i) -> new Evento(rs.getLong(1),
-                rs.getObject(2, LocalDate.class), rs.getLong(3), rs.getBigDecimal(4), rs.getLong(5), rs.getLong(6))).list();
+        return eventosDados(limite).stream().map(r -> new Evento(
+                        ((Number) r[0]).longValue(),
+                        data(r[1]),
+                        ((Number) r[2]).longValue(),
+                        (BigDecimal) r[3],
+                        ((Number) r[4]).longValue(),
+                        ((Number) r[5]).longValue())).toList();
     }
 }

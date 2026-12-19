@@ -126,3 +126,36 @@ CREATE TABLE IF NOT EXISTS statement_link (
     account_id bigint NOT NULL REFERENCES bank_account(id), fingerprint text NOT NULL,
     UNIQUE(account_id,fingerprint)
 );
+
+CREATE OR REPLACE FUNCTION exportar_backup(tabela text) RETURNS text LANGUAGE plpgsql AS '
+DECLARE
+    resultado text;
+BEGIN
+    IF tabela NOT IN (''bank_account'',''bank_change'',''ledger_entry'',''savings_movement'',''savings_goal'',''cdi_daily'',''investment_asset'',''allocation_target'',''financial_report'',''credit_card'',''card_charge'',''card_item'',''financial_plan'',''schedule'',''statement_link'') THEN RAISE EXCEPTION ''Tabela inválida''; END IF;
+    EXECUTE format(''SELECT coalesce(jsonb_agg(t), %L)::text FROM %I t'', ''[]'', tabela) INTO resultado;
+    RETURN resultado;
+END;
+';
+
+CREATE OR REPLACE PROCEDURE importar_backup(tabela text, dados jsonb) LANGUAGE plpgsql AS '
+DECLARE
+    campos text;
+    proximo bigint;
+BEGIN
+    IF tabela NOT IN (''bank_account'',''bank_change'',''ledger_entry'',''savings_movement'',''savings_goal'',''cdi_daily'',''investment_asset'',''allocation_target'',''financial_report'',''credit_card'',''card_charge'',''card_item'',''financial_plan'',''schedule'',''statement_link'') THEN RAISE EXCEPTION ''Tabela inválida''; END IF;
+    SELECT string_agg(quote_ident(column_name), '','' ORDER BY ordinal_position) INTO campos
+    FROM information_schema.columns
+    WHERE table_schema = current_schema() AND table_name = tabela AND is_generated = ''NEVER'';
+    EXECUTE format(''INSERT INTO %I (%s) OVERRIDING SYSTEM VALUE SELECT %s FROM jsonb_populate_recordset(NULL::%I, $1)'',
+                   tabela, campos, campos, tabela) USING dados;
+    IF tabela IN (''bank_account'',''bank_change'',''savings_movement'',''credit_card'',''card_charge'',''card_item'') THEN
+        EXECUTE format(''SELECT greatest(coalesce(max(id),0),0)+1 FROM %I'', tabela) INTO proximo;
+        EXECUTE format(''ALTER TABLE %I ALTER COLUMN id RESTART WITH %s'', tabela, proximo);
+    END IF;
+END;
+';
+
+CREATE TABLE IF NOT EXISTS crypto_state (
+    version integer PRIMARY KEY,
+    proof text NOT NULL
+);

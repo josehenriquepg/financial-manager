@@ -1,10 +1,17 @@
 package br.com.financeiro.service;
 
-import javax.crypto.spec.SecretKeySpec;
 import java.util.Arrays;
+import javax.crypto.spec.SecretKeySpec;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+/**
+ *
+ * @author josé henrique
+ */
 class ChavesGeminiTest {
     @Test void protegeContraTrocaDeUsuarioEAlteracao(){
         var segredo=new SecretKeySpec(new byte[32],"AES");

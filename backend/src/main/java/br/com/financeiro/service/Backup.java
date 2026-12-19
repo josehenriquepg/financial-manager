@@ -1,16 +1,31 @@
 package br.com.financeiro.service;
 
 import br.com.financeiro.repository.BackupRepository;
-
-import java.io.*;
-import java.security.*;
-import java.util.*;
-import javax.crypto.*;
-import javax.crypto.spec.*;
-import org.springframework.transaction.annotation.*;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.security.GeneralSecurityException;
+import java.security.SecureRandom;
+import java.util.Base64;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import javax.crypto.Cipher;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
+
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+/**
+ *
+ * @author josé henrique
+ */
 @Service
 public class Backup {
 
@@ -25,11 +40,15 @@ public class Backup {
         this.repository = repository;
     }
 
-    public record Pedido(String password, String key, String file, String confirm) {
+    public record Pedido(@JsonProperty(access = JsonProperty.Access.WRITE_ONLY) String password,
+            @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) String key,
+            @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) String file, String confirm) {
+        @Override public String toString() { return "Pedido de backup"; }
 
     }
 
     public record Arquivo(String file) {
+        @Override public String toString() { return "Backup protegido"; }
 
     }
 
@@ -39,7 +58,7 @@ public class Backup {
 
     private boolean senhaValida(long id, String senha) {
         var credencial = repository.credencial(id);
-        return MessageDigest.isEqual(credencial.hash(), Sessao.derivar(senha, credencial.salt()));
+        return Sessao.verificar(senha, credencial.salt(), credencial.hash());
     }
 
     // Exige novamente a senha de login, além da frase usada para cifrar o arquivo.
@@ -76,7 +95,7 @@ public class Backup {
             if (!cifrar) {
                 return aes.doFinal(dados, 28, dados.length - 28);
             }
-            return java.nio.ByteBuffer.allocate(44 + dados.length).put(sal).put(nonce).put(aes.doFinal(dados)).array();
+            return ByteBuffer.allocate(44 + dados.length).put(sal).put(nonce).put(aes.doFinal(dados)).array();
         } catch (GeneralSecurityException ex) {
             throw invalido();
         }

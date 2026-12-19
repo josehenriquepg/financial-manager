@@ -61,7 +61,7 @@ O [service worker](frontend/public/sw.js) guarda a interface e os arquivos está
 | --- | --- |
 | [Interface](frontend/src) | React 18, TypeScript e React Scripts. O [proxy de desenvolvimento](frontend/src/setupProxy.js) encaminha `/api` para a aplicação Java. |
 | [API REST](backend/src/main/java/br/com/financeiro) | Java 21, Spring Boot 4.1.1 e Maven. Centraliza regras financeiras, autenticação e integrações. Apache PDFBox extrai texto de extratos PDF. |
-| [Persistência](backend/src/main/resources) | PostgreSQL via Spring JDBC. Scripts SQL inicializam as tabelas. O titular usa o esquema `public` e os demais usuários usam `finance_<id>`. |
+| [Persistência](backend/src/main/resources) | PostgreSQL via Spring Data JPA (Hibernate). Scripts SQL inicializam as tabelas. O titular usa o esquema `public` e os demais usuários usam `finance_<id>`. |
 
 #### Estrutura do backend
 
@@ -71,17 +71,46 @@ A API REST segue três camadas. O controller encaminha a requisição ao serviç
 | --- | --- |
 | [`controller`](backend/src/main/java/br/com/financeiro/controller) | Mapeia as rotas HTTP, recebe os dados das requisições e retorna respostas e códigos de erro. |
 | [`service`](backend/src/main/java/br/com/financeiro/service) | Valida regras de negócio, calcula saldos e rendimentos e coordena transações e integrações externas. |
-| [`repository`](backend/src/main/java/br/com/financeiro/repository) | Executa consultas e gravações via Spring JDBC e converte os resultados do PostgreSQL em objetos Java. |
+| [`repository`](backend/src/main/java/br/com/financeiro/repository) | Interfaces `JpaRepository` usam SQL nativo em blocos de texto Java com `@Query(nativeQuery = true)`, parâmetros nomeados via `@Param` e `@Modifying` nas gravações. JDBC auxilia na criação dos esquemas. |
 
 [FinanceApplication.java](backend/src/main/java/br/com/financeiro/FinanceApplication.java) inicia o Spring Boot. [UsuarioBanco.java](backend/src/main/java/br/com/financeiro/UsuarioBanco.java) configura o pool de conexões e seleciona o esquema de cada usuário. Os [testes do backend](backend/src/test/java/br/com/financeiro/service) seguem a estrutura do pacote de serviços.
 
+### Segurança e migração
+
+- **Acesso** — O servidor identifica o usuário pela sessão e seleciona o esquema correspondente. O cookie `FINANCE_SESSION` usa `HttpOnly` e `SameSite=Strict`. A sessão expira após 15 minutos de inatividade.
+- **Senhas** — O backend aplica BCrypt com custo 12 ao valor derivado por PBKDF2-HMAC-SHA256. A inicialização atualiza hashes legados automaticamente.
+- **Dados em repouso** — AES-256-GCM protege campos selecionados, como nomes de contas e cartões, descrições de lançamentos, dados de investimentos e chaves do Gemini. Cada gravação usa um novo nonce aleatório.
+- **Backups** — Os arquivos `.mfb` usam uma chave derivada da frase de backup. O sistema verifica a integridade com AES-GCM antes de restaurar.
+
 ### Execução local
 
-O [inicializador](dev.cjs) utiliza **Windows e PowerShell**. Instale Node.js 20 ou superior com npm, JDK 21, Maven e os binários do PostgreSQL 16. Se já clonou o projeto, execute apenas o último comando na raiz.
+O [inicializador](dev.cjs) utiliza **Windows e PowerShell**. Instale Node.js 20 ou superior com npm, JDK 21, Maven e os binários do PostgreSQL 16. Se já clonou o projeto, abra o PowerShell na raiz do repositório.
 
 ```powershell
 git clone https://github.com/josehenriquepg/financial-manager.git
 cd financial-manager
+```
+
+**Antes da primeira inicialização com criptografia**, faça uma cópia do PostgreSQL existente. O backend migra os campos protegidos de cada esquema automaticamente. Se a base já foi criptografada, recupere a chave original antes de iniciar. Uma chave nova não recupera os dados.
+
+O backend exige `APP_ENCRYPTION_KEY` com 32 bytes aleatórios em Base64. Para uma instalação sem chave, execute o bloco abaixo uma vez. Ele salva a chave no ambiente do usuário do Windows. Guarde uma cópia segura separada do banco e fora do Git.
+
+```powershell
+if (-not $env:APP_ENCRYPTION_KEY) {
+    $env:APP_ENCRYPTION_KEY = [Environment]::GetEnvironmentVariable('APP_ENCRYPTION_KEY', 'User')
+}
+if (-not $env:APP_ENCRYPTION_KEY) {
+    $bytes = New-Object byte[] 32
+    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
+    $env:APP_ENCRYPTION_KEY = [Convert]::ToBase64String($bytes)
+    [Environment]::SetEnvironmentVariable('APP_ENCRYPTION_KEY', $env:APP_ENCRYPTION_KEY, 'User')
+}
+```
+
+Para iniciar o sistema, execute na raiz do projeto.
+
+```powershell
 npm.cmd run dev
 ```
 
@@ -93,7 +122,7 @@ Na primeira execução, o inicializador instala as dependências do frontend, pr
 
 ### Configuração opcional
 
-A configuração padrão dispensa um arquivo `.env`. Se necessário, defina as variáveis no PowerShell antes de iniciar o projeto, por exemplo, `$env:JAVA21_HOME = 'C:\Java\jdk-21'`.
+O inicializador lê as variáveis do ambiente e não carrega `.env` automaticamente. Se necessário, defina as variáveis no PowerShell antes de iniciar o projeto, por exemplo, `$env:JAVA21_HOME = 'C:\Java\jdk-21'`.
 
 | Variável | Uso |
 | --- | --- |
@@ -101,6 +130,8 @@ A configuração padrão dispensa um arquivo `.env`. Se necessário, defina as v
 | `PG_BIN` | Pasta dos executáveis do PostgreSQL. Padrão `C:\Program Files\PostgreSQL\16\bin`. |
 | `FINANCE_DATA` | Diretório dos dados locais. Padrão `.local/`. |
 | `DB_URL`, `DB_USER`, `DB_PASSWORD` | Para usar um PostgreSQL existente, defina a URL JDBC, o usuário e a senha. Com `DB_URL`, o inicializador não cria a instância local. |
+| `FINANCE_ALLOWED_ORIGINS` | Origens permitidas separadas por vírgula. Por padrão, `localhost` e `127.0.0.1` nas portas 3000 e 8080 via HTTP. |
+| `FINANCE_COOKIE_SECURE` | Use `true` em HTTPS. O padrão `false` permite HTTP local. |
 | `GEMINI_MODEL` | Modelo usado na análise opcional com Gemini. |
 
 **Gemini.** Em **Minha conta → Gemini**, salve uma chave individual do [Google AI Studio](https://aistudio.google.com/apikey). Após confirmação, a aplicação envia indicadores agregados sem nomes, descrições ou valores monetários. O uso da API pode gerar [custos](https://ai.google.dev/gemini-api/docs/pricing).
@@ -184,7 +215,7 @@ The [service worker](frontend/public/sw.js) caches the production interface and 
 | --- | --- |
 | [Frontend](frontend/src) | React 18, TypeScript and React Scripts. The [development proxy](frontend/src/setupProxy.js) forwards `/api` requests to the Java application. |
 | [REST API](backend/src/main/java/br/com/financeiro) | Java 21, Spring Boot 4.1.1 and Maven. Handles financial calculations, authentication and integrations. Apache PDFBox extracts text from PDF statements. |
-| [Storage](backend/src/main/resources) | PostgreSQL via Spring JDBC. SQL scripts initialize the tables. The owner uses the `public` schema and other users use `finance_<id>`. |
+| [Storage](backend/src/main/resources) | PostgreSQL via Spring Data JPA (Hibernate). SQL scripts initialize the tables. The owner uses the `public` schema and other users use `finance_<id>`. |
 
 #### Backend structure
 
@@ -194,17 +225,46 @@ The REST API follows three layers. Each request flows from the controller to a s
 | --- | --- |
 | [`controller`](backend/src/main/java/br/com/financeiro/controller) | Maps HTTP routes, receives request data and returns responses and error status codes. |
 | [`service`](backend/src/main/java/br/com/financeiro/service) | Validates business rules, calculates balances and investment returns, and coordinates transactions and external integrations. |
-| [`repository`](backend/src/main/java/br/com/financeiro/repository) | Runs SQL queries and writes through Spring JDBC and maps PostgreSQL results to Java objects. |
+| [`repository`](backend/src/main/java/br/com/financeiro/repository) | `JpaRepository` interfaces use native SQL in Java text blocks with `@Query(nativeQuery = true)`, named `@Param` bindings and `@Modifying` for writes. JDBC assists with schema setup. |
 
 [FinanceApplication.java](backend/src/main/java/br/com/financeiro/FinanceApplication.java) starts Spring Boot. [UsuarioBanco.java](backend/src/main/java/br/com/financeiro/UsuarioBanco.java) configures the connection pool and selects each user’s database schema. [Backend tests](backend/src/test/java/br/com/financeiro/service) mirror the service package.
 
+### Security and migration
+
+- **Access** — The server identifies the user from the session and selects the corresponding schema. The `FINANCE_SESSION` cookie uses `HttpOnly` and `SameSite=Strict`. Sessions expire after 15 minutes of inactivity.
+- **Passwords** — The backend applies BCrypt at cost 12 to a PBKDF2-HMAC-SHA256 derived value. Startup automatically upgrades legacy hashes.
+- **Data at rest** — AES-256-GCM protects selected fields, including account and card names, transaction descriptions, investment details and Gemini keys. Each write uses a fresh random nonce.
+- **Backups** — Each `.mfb` file uses a key derived from the backup passphrase. The application verifies integrity with AES-GCM before restoring data.
+
 ### Run locally
 
-The [launcher](dev.cjs) targets **Windows and PowerShell**. Install Node.js 20 or later with npm, JDK 21, Maven and the PostgreSQL 16 binaries. If you already cloned the repository, run only the last command from its root.
+The [launcher](dev.cjs) targets **Windows and PowerShell**. Install Node.js 20 or later with npm, JDK 21, Maven and the PostgreSQL 16 binaries. If you already cloned the repository, open PowerShell in its root directory.
 
 ```powershell
 git clone https://github.com/josehenriquepg/financial-manager.git
 cd financial-manager
+```
+
+**Before the first startup with encryption enabled**, back up your existing PostgreSQL database. The backend automatically migrates protected fields in each schema. If the database is already encrypted, restore the original key before starting. A new key cannot recover the data.
+
+The backend requires `APP_ENCRYPTION_KEY` containing 32 random bytes encoded in Base64. For an installation without a key, run the following block once. It persists the key in the Windows user environment. Keep a secure copy separate from the database and outside Git.
+
+```powershell
+if (-not $env:APP_ENCRYPTION_KEY) {
+    $env:APP_ENCRYPTION_KEY = [Environment]::GetEnvironmentVariable('APP_ENCRYPTION_KEY', 'User')
+}
+if (-not $env:APP_ENCRYPTION_KEY) {
+    $bytes = New-Object byte[] 32
+    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
+    $env:APP_ENCRYPTION_KEY = [Convert]::ToBase64String($bytes)
+    [Environment]::SetEnvironmentVariable('APP_ENCRYPTION_KEY', $env:APP_ENCRYPTION_KEY, 'User')
+}
+```
+
+Start the application from the repository root.
+
+```powershell
 npm.cmd run dev
 ```
 
@@ -216,7 +276,7 @@ On first launch, the script installs frontend dependencies, sets up local Postgr
 
 ### Optional configuration
 
-The default setup requires no `.env` file. If needed, set variables in PowerShell before starting the application, for example, `$env:JAVA21_HOME = 'C:\Java\jdk-21'`.
+The launcher reads environment variables and does not automatically load `.env` files. If needed, set variables in PowerShell before starting the application, for example, `$env:JAVA21_HOME = 'C:\Java\jdk-21'`.
 
 | Variable | Purpose |
 | --- | --- |
@@ -224,6 +284,8 @@ The default setup requires no `.env` file. If needed, set variables in PowerShel
 | `PG_BIN` | PostgreSQL executable directory. Defaults to `C:\Program Files\PostgreSQL\16\bin`. |
 | `FINANCE_DATA` | Local data directory. Defaults to `.local/`. |
 | `DB_URL`, `DB_USER`, `DB_PASSWORD` | To use an existing PostgreSQL instance, set the JDBC URL, username and password. Setting `DB_URL` skips local database setup. |
+| `FINANCE_ALLOWED_ORIGINS` | Comma-separated allowed origins. Defaults to HTTP on `localhost` and `127.0.0.1` at ports 3000 and 8080. |
+| `FINANCE_COOKIE_SECURE` | Set to `true` over HTTPS. The default `false` allows local HTTP. |
 | `GEMINI_MODEL` | Model used for optional Gemini analysis. |
 
 **Gemini.** Save a personal [Google AI Studio](https://aistudio.google.com/apikey) key under **Minha conta → Gemini**. After confirmation, the application sends aggregate indicators without names, descriptions or monetary amounts. API usage may incur [charges](https://ai.google.dev/gemini-api/docs/pricing).

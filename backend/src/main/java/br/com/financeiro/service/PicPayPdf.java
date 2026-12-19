@@ -1,15 +1,29 @@
 package br.com.financeiro.service;
 
 import java.io.IOException;
-import java.time.*;
-import java.util.*;
+import java.io.InputStream;
+import java.io.Writer;
+import java.time.DateTimeException;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.TreeMap;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
-import org.apache.pdfbox.text.*;
+import org.apache.pdfbox.text.PDFTextStripper;
+import org.apache.pdfbox.text.TextPosition;
 import org.springframework.stereotype.Service;
 
+/**
+ *
+ * @author josé henrique
+ */
 @Service
 public class PicPayPdf {
     public record Movimento(String date,String time,String type,String origin,String amount){}
@@ -20,7 +34,7 @@ public class PicPayPdf {
     private static final Pattern VALOR=Pattern.compile("[+−-]R\\$[\\d.]+,\\d{2}");
 
     /** Lê somente a tabela textual do PicPay. Não armazena o arquivo ou os dados do cabeçalho. */
-    public List<Movimento> ler(java.io.InputStream arquivo) throws IOException {
+    public List<Movimento> ler(InputStream arquivo) throws IOException {
         return extrair(arquivo.readNBytes(4*1024*1024+1));
     }
 
@@ -29,7 +43,7 @@ public class PicPayPdf {
         try(var documento=Loader.loadPDF(pdf)){
             if(documento.isEncrypted()||documento.getNumberOfPages()>150)throw formato();
             var leitor=new Leitor();
-            leitor.writeText(documento,java.io.Writer.nullWriter());
+            leitor.writeText(documento,Writer.nullWriter());
             if(leitor.itens.isEmpty())throw formato();
             return leitor.itens;
         }catch(IOException|DateTimeException ex){throw formato();}

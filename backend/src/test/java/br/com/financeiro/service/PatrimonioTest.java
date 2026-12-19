@@ -1,16 +1,41 @@
 package br.com.financeiro.service;
 
+import br.com.financeiro.service.AnaliseMensal.Ideia;
+import br.com.financeiro.service.AnaliseMensal.Metricas;
+import br.com.financeiro.service.Carteira.Alocacao;
+import br.com.financeiro.service.Carteira.Classe;
+import br.com.financeiro.service.Carteira.Indicadores;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;
-import java.math.*;
-import java.time.*;
-import java.util.*;
-import static java.math.BigDecimal.*;
-import static org.junit.jupiter.api.Assertions.*;
-import static br.com.financeiro.service.Carteira.*;
-import static br.com.financeiro.service.Carteira.Classe.*;
-import static br.com.financeiro.service.AnaliseMensal.*;
 
+import static br.com.financeiro.service.AnaliseMensal.agregar;
+import static br.com.financeiro.service.AnaliseMensal.local;
+import static br.com.financeiro.service.Carteira.Classe.CRIPTO;
+import static br.com.financeiro.service.Carteira.Classe.OUTROS;
+import static br.com.financeiro.service.Carteira.Classe.RENDA_FIXA;
+import static br.com.financeiro.service.Carteira.Classe.RENDA_VARIÁVEL;
+import static br.com.financeiro.service.Carteira.calcular;
+import static br.com.financeiro.service.Carteira.validarMetas;
+import static java.math.BigDecimal.TEN;
+import static java.math.BigDecimal.ZERO;
+import static java.math.BigDecimal.valueOf;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ *
+ * @author josé henrique
+ */
 class PatrimonioTest {
     private final Map<Classe,BigDecimal> metas=Map.of(RENDA_FIXA,valueOf(60),RENDA_VARIÁVEL,valueOf(30),
         CRIPTO,TEN,OUTROS,ZERO);

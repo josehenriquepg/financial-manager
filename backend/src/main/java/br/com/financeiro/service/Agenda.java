@@ -2,12 +2,21 @@ package br.com.financeiro.service;
 
 import br.com.financeiro.repository.AgendaRepository;
 import br.com.financeiro.repository.LedgerRepository;
-
-import java.time.*;
-import java.util.*;
-import org.springframework.transaction.annotation.Transactional;
+import java.time.DateTimeException;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+/**
+ *
+ * @author josé henrique
+ */
 @Service
 public class Agenda {
 
@@ -36,7 +45,7 @@ public class Agenda {
             case "WEEKLY" ->
                 atual.plusWeeks(1);
             case "MONTHLY" ->
-                inicio.plusMonths(java.time.temporal.ChronoUnit.MONTHS.between(
+                inicio.plusMonths(ChronoUnit.MONTHS.between(
                 YearMonth.from(inicio), YearMonth.from(atual)) + 1);
             case "YEARLY" ->
                 inicio.plusYears(atual.getYear() - inicio.getYear() + 1L);
